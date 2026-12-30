@@ -1,74 +1,152 @@
-// Opens projects and notes in an overlay. Without JavaScript every link still works as a normal link.
+// Opens every object and menu item in a panel over the room.
+// Without JavaScript, each link simply goes to its own page.
 (() => {
-  const dlg = document.querySelector('dialog');
-  if (!dlg || !dlg.showModal) return;
-  const sheet = dlg.querySelector('.sheet'), full = dlg.querySelector('.bar a');
-  const pages = {
-    'basketball-court': './projects/basketball-court.html',
-    'eye-gaze': './projects/eye-gaze-feedback.html',
-    'cbs-airstream': './projects/cbs-airstream.html',
-    'networth': './projects/networth.html'
+  const $ = s => document.querySelector(s);
+  const view = $('.room'), pan = $('.pan'), cam = $('.cam'), stage = $('.stage'), dlg = $('dialog');
+  if (!dlg?.showModal) return;
+  const root = document.documentElement, sheet = $('.sheet'), full = $('.bar .full'), back = $('.bar .back'), W = 2736, H = 1462;
+  const room = window.room || { target: { hover: [] }, wake() {} }, title = document.title;
+
+  // key: [page, part of page, where the camera goes]
+  const routes = {
+    'eye-gaze': ['projects/eye-gaze-feedback.html', '', [330, 900]],
+    'cbs-airstream': ['projects/cbs-airstream.html', '', [925, 900]],
+    'basketball-court': ['projects/basketball-court.html', '', [1830, 990]],
+    'networth': ['projects/networth.html', '', [2430, 1080]],
+    'note-revolut': ['notes.html', 'note-revolut', [2417, 414]], 'note-swoop': ['notes.html', 'note-swoop', [2520, 406]],
+    'note-trading212': ['notes.html', 'note-trading212', [2660, 382]], 'note-wheely': ['notes.html', 'note-wheely', [2520, 546]],
+    'archive-dsfdf': ['archive.html', 'archive-dsfdf', [2050, 830]], 'archive-hubbub': ['archive.html', 'archive-hubbub', [1180, 640]],
+    'archive-kairos': ['archive.html', 'archive-kairos', [126, 566]], 'archive-korbond': ['archive.html', 'archive-korbond', [107, 780]],
+    'archive-eleat': ['archive.html', 'archive-eleat', [2520, 817]],
+    'about': ['about.html', '', [1368, 620]], 'experience': ['experience.html', '', [1575, 940]],
+    'contact': ['contact.html', '', [1215, 790]], 'work': ['work.html', '', null], 'notes': ['notes.html', '', [2540, 470]], 'archive': ['archive.html', '', null]
   };
+  const alias = { 'product-notes': 'notes' }, small = k => k === 'contact' || /^(note|archive)-/.test(k);
+  const keyOf = href => {
+    const u = new URL(href, location.href), part = u.hash.slice(1);
+    if (u.origin !== location.origin) return;
+    return Object.keys(routes).find(k => { const [p, id] = routes[k]; return u.pathname === new URL(p, base).pathname && (id ? id === part : !routes[part]); });
+  };
+  const base = new URL('.', location.href);
+
+  // ---- room: looking around ----
+  const hover = matchMedia('(hover:hover) and (pointer:fine)');
+  let panTo = null, panning = 0;
+  const spare = () => pan.scrollWidth - pan.clientWidth;
+  const centre = () => { pan.scrollLeft = spare() / 2; };
+  const glide = () => {
+    const d = panTo - pan.scrollLeft; panning = 0;
+    if (dlg.open || Math.abs(d) < 1) return;
+    pan.scrollLeft += Math.abs(d) < 14 ? Math.sign(d) : d * .07; panning = requestAnimationFrame(glide);
+  };
+  view.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || dlg.open) return;
+    const x = e.clientX / innerWidth * 2 - 1, y = (e.clientY / innerHeight) * 2 - 1;
+    room.aim?.(-x, -y);
+    if (hover.matches && spare() > 4) { panTo = (Math.max(-1, Math.min(1, x * 1.15)) + 1) / 2 * spare(); panning ||= requestAnimationFrame(glide); }
+  });
+  view.addEventListener('pointerleave', () => room.aim?.(0, 0));
+  const fit = () => { root.classList.toggle('wide', spare() > 4); if (!hover.matches || spare() < 4) centre(); };
+  centre(); fit(); addEventListener('resize', fit);
+  stage.addEventListener('focusin', e => {
+    if (!e.target.matches(':focus-visible') || spare() < 4) return;
+    const s = e.target.getBoundingClientRect(); pan.scrollLeft += s.left + s.width / 2 - innerWidth / 2;
+  });
+
+  const majors = ['eye-gaze', 'cbs-airstream', 'basketball-court', 'networth'];
+  const glow = (el, on) => {
+    const k = el.dataset.key, i = majors.indexOf(k), t = room.target;
+    if (i >= 0) t.hover[i] = on ? 1 : 0;
+    else { t.spot = on ? 1 : 0; if (on) [t.x, t.y] = routes[k][2]; }
+    room.wake();
+  };
+  document.querySelectorAll('.spot').forEach(el => {
+    el.addEventListener('pointerenter', () => glow(el, true)); el.addEventListener('pointerleave', () => glow(el, false));
+    el.addEventListener('focus', () => glow(el, true)); el.addEventListener('blur', () => glow(el, false));
+  });
+
+  // ---- room: walking up to something ----
+  const still = () => !room.moving;
+  const travel = at => {
+    if (!at || still()) { cam.style.transform = ''; return; }
+    const sw = stage.offsetWidth, sh = stage.offsetHeight, top = stage.offsetTop, vw = pan.clientWidth, vh = pan.clientHeight, sx = pan.scrollLeft, z = 1.5;
+    const px = at[0] / W * sw, py = at[1] / H * sh + top;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const tx = clamp(sx + vw / 2 - px * z, sx + vw - sw * z, sx), ty = clamp(vh / 2 - py * z, vh - (top + sh) * z, -top * z);
+    cam.style.transform = `translate(${tx}px,${ty}px) scale(${z})`;
+  };
+
+  // ---- panels ----
   const cache = {};
-  let pushed = false, current = '';
-
   const load = async key => {
-    if (cache[key]) return cache[key].cloneNode(true);
-    const url = new URL(pages[key], location.href);
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(res.status);
-    const node = new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('.case');
-    for (const attr of ['src', 'href', 'poster'])
-      node.querySelectorAll(`[${attr}]`).forEach(el => el.setAttribute(attr, new URL(el.getAttribute(attr), url).href));
-    cache[key] = document.importNode(node, true);
-    return cache[key].cloneNode(true);
+    const [file, part] = routes[key], url = new URL(file, base);
+    cache[file] ||= fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).catch(e => { delete cache[file]; throw e; });
+    const doc = new DOMParser().parseFromString(await cache[file], 'text/html');
+    const node = document.importNode(doc.querySelector(part ? '#' + part : '.case'), true), next = doc.querySelector('.next a:last-child');
+    if (part) node.classList.add('case');
+    if (next && !part && file.startsWith('projects/')) { const p = document.createElement('p'); p.className = 'onward'; p.append(document.importNode(next, true)); node.append(p); }
+    for (const a of ['src', 'href', 'poster']) node.querySelectorAll(`[${a}]`).forEach(el => el.setAttribute(a, new URL(el.getAttribute(a), url).href));
+    node.querySelectorAll('[id]').forEach(el => el.removeAttribute('id')); node.removeAttribute('id');
+    return node;
   };
-
+  let current = '', timer = 0;
   const show = async key => {
-    current = key;
+    const first = !dlg.open; current = key;
+    root.classList.add('seen', 'visited');
+    if (first) travel(routes[key][2]);
+    const wait = first && !still() && routes[key][2] ? new Promise(r => setTimeout(r, 520)) : 0;
     let node;
-    if (pages[key]) {
-      try { node = await load(key); }
-      catch { location.href = pages[key]; return; }
-      if (current !== key) return;
-      full.href = pages[key];
-    } else {
-      node = document.getElementById(key).cloneNode(true);
-      node.removeAttribute('id');
-    }
-    full.hidden = !pages[key];
-    full.style.display = pages[key] ? '' : 'none';
-    dlg.classList.toggle('small', !pages[key]);
+    try { [node] = await Promise.all([load(key), wait]); } catch { location.href = new URL(routes[key][0], base) + (routes[key][1] ? '#' + routes[key][1] : ''); return; }
+    if (current !== key) return;
+    full.href = routes[key][0] + (routes[key][1] ? '#' + routes[key][1] : '');
+    back.hidden = !((history.state?.depth || 0) > 1);
+    dlg.classList.toggle('small', small(key));
     sheet.replaceChildren(node);
-    dlg.setAttribute('aria-label', node.querySelector('h1,h3').textContent);
+    const h = node.querySelector('h1,h2,h3').textContent;
+    dlg.setAttribute('aria-label', h); document.title = h + ' | Sammy Olotu';
     if (!dlg.open) dlg.showModal();
-    sheet.scrollTop = 0;
-    sheet.focus();
+    sheet.scrollTop = 0; sheet.focus({ preventScroll: true });
+    clearTimeout(timer); timer = setTimeout(() => { if (dlg.open) room.open = true; }, 600);
   };
-
-  const isKey = k => !!pages[k] || !!document.getElementById(k)?.classList.contains('entry');
+  const hide = () => {
+    current = ''; document.title = title; clearTimeout(timer); room.open = false; room.wake();
+    if (dlg.open) dlg.close();
+    travel(null);
+  };
   const sync = () => {
-    const key = location.hash.slice(1);
-    if (isKey(key)) { if (key !== current) show(key); }
-    else { current = ''; pushed = false; if (dlg.open) dlg.close(); }
+    const h = location.hash.slice(1), key = alias[h] || h;
+    if (routes[key]) { if (key !== current) show(key); } else if (current) hide();
   };
   const dismiss = () => {
-    if (pushed) { pushed = false; history.back(); }
-    else { history.replaceState(null, '', location.pathname + location.search); sync(); }
+    const d = history.state?.depth || 0;
+    if (d) history.go(-d); else { history.replaceState(null, '', location.pathname + location.search); hide(); }
   };
-
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[data-open]');
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-    e.preventDefault();
-    history.pushState(null, '', '#' + a.dataset.open);
-    pushed = true;
-    show(a.dataset.open);
+    const a = e.target.closest('a[href]');
+    if (!a || a === full || a.hasAttribute('download') || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+    const key = keyOf(a.href); if (!key) return;
+    e.preventDefault(); if (key === current) return;
+    history.pushState({ depth: (history.state?.depth || 0) + 1 }, '', '#' + key); show(key);
   });
-  dlg.querySelector('button').addEventListener('click', dismiss);
+  $('.bar .close').addEventListener('click', dismiss); back.addEventListener('click', () => history.back());
   dlg.addEventListener('cancel', e => { e.preventDefault(); dismiss(); });
   dlg.addEventListener('click', e => { if (e.target === dlg) dismiss(); });
   dlg.addEventListener('close', () => sheet.replaceChildren());
-  addEventListener('popstate', sync);
+  addEventListener('popstate', sync); addEventListener('hashchange', sync);
+
+  // ---- pause button ----
+  const motion = $('.motion');
+  const label = () => { motion.textContent = room.moving ? 'Pause movement' : 'Play movement'; root.classList.toggle('paused', !room.moving); root.classList.toggle('moving', room.moving); };
+  if ('moving' in room) {
+    try { if (localStorage.motion) room.moving = localStorage.motion === 'on'; } catch {}
+    motion.hidden = false; label();
+    motion.addEventListener('click', () => { room.moving = !room.moving; try { localStorage.motion = room.moving ? 'on' : 'off'; } catch {} label(); room.wake(); });
+  }
+
+  // ---- entrance, once per visit ----
+  let been = false; try { been = !!sessionStorage.been; sessionStorage.been = 1; } catch {}
+  room.intro = !been && !location.hash && !still();
+  if (room.intro) { root.classList.add('arriving'); setTimeout(() => root.classList.add('seen'), 5600); addEventListener('pointerdown', () => root.classList.add('seen'), { once: true }); addEventListener('keydown', () => root.classList.add('seen'), { once: true }); }
+  else root.classList.add('seen');
   sync();
 })();
