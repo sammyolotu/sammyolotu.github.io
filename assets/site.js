@@ -21,7 +21,7 @@
     'about': ['about.html', '', [1368, 620]], 'experience': ['experience.html', '', [1575, 940]],
     'contact': ['contact.html', '', [1215, 790]], 'work': ['work.html', '', null], 'notes': ['notes.html', '', [2540, 470]], 'archive': ['archive.html', '', null]
   };
-  const alias = { 'product-notes': 'notes' }, small = k => k === 'contact' || /^(note|archive)-/.test(k);
+  const alias = { 'product-notes': 'notes' }, small = k => k === 'contact' || k.startsWith('archive-');
   const keyOf = href => {
     const u = new URL(href, location.href), part = u.hash.slice(1);
     if (u.origin !== location.origin) return;
@@ -101,13 +101,26 @@
     full.href = routes[key][0] + (routes[key][1] ? '#' + routes[key][1] : '');
     back.hidden = !((history.state?.depth || 0) > 1);
     dlg.classList.toggle('small', small(key));
-    sheet.replaceChildren(node);
+    stagecraft(node); sheet.replaceChildren(node);
     const h = node.querySelector('h1,h2,h3').textContent;
     dlg.setAttribute('aria-label', h); document.title = h + ' | Sammy Olotu';
     if (!dlg.open) dlg.showModal();
     sheet.scrollTop = 0; sheet.focus({ preventScroll: true });
     clearTimeout(timer); timer = setTimeout(() => { if (dlg.open) room.open = true; }, 600);
   };
+  // charts and drawings arrive as they are reached; the scene moves slower than the text
+  let seer;
+  const stagecraft = node => {
+    sheet.style.setProperty('--s', 0); dlg.style.setProperty('--p', 0); seer?.disconnect();
+    if (still()) return;
+    node.querySelectorAll('svg path[fill=none]').forEach(p => p.setAttribute('pathLength', 1));
+    seer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seer.unobserve(e.target); } }), { root: sheet, rootMargin: '0px 0px -8% 0px' });
+    node.querySelectorAll('figure:not(.two figure),.two,.panel,.scroll,.flow,.grid-2,.grid-3,.works>li,.jobs>li').forEach(el => { if (!el.parentElement.closest('.rise')) { el.classList.add('rise'); seer.observe(el); } });
+  };
+  sheet.addEventListener('scroll', () => {
+    const y = sheet.scrollTop, m = sheet.scrollHeight - sheet.clientHeight;
+    if (!still()) sheet.style.setProperty('--s', Math.min(y, 500)); dlg.style.setProperty('--p', m > 40 ? y / m : 0);
+  }, { passive: true });
   const hide = () => {
     current = ''; document.title = title; clearTimeout(timer); room.open = false; room.wake();
     if (dlg.open) dlg.close();
@@ -134,9 +147,9 @@
   dlg.addEventListener('close', () => sheet.replaceChildren());
   addEventListener('popstate', sync); addEventListener('hashchange', sync);
 
-  // ---- pause button ----
+  // ---- stop button ----
   const motion = $('.motion');
-  const label = () => { motion.textContent = room.moving ? 'Pause movement' : 'Play movement'; root.classList.toggle('paused', !room.moving); root.classList.toggle('moving', room.moving); };
+  const label = () => { motion.textContent = room.moving ? 'Stop movement' : 'Start movement'; root.classList.toggle('paused', !room.moving); root.classList.toggle('moving', room.moving); };
   if ('moving' in room) {
     try { if (localStorage.motion) room.moving = localStorage.motion === 'on'; } catch {}
     motion.hidden = false; label();

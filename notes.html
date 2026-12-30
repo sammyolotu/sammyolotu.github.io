@@ -24,11 +24,368 @@
 <a class="cv" href="./assets/Sammy_Olotu_CV_Engineering_and_Product.pdf" download>Download CV</a></header>
 <main id="main">
 <article class="case ">
+<div class="art"><img src="./assets/img/scene-notes.webp" width="960" height="342" alt=""></div>
 <header><h1>Product notes</h1><p class="standfirst">Written product analyses built from public documentation, December 2026. I haven’t worked for these companies, and none of this was shipped.</p></header>
-<article class="entry" id="note-revolut"><p class="meta">Revolut, technical product owner framework</p><h3>Where AI belongs, and where rules do</h3><p>A decision matrix for a bank with more than 85 million customers. Fixed rules handle anything irreversible or legally exact, such as moving money. AI handles messy input, such as working out what a support message is asking for.</p><p>I applied it to support triage, scam warnings and budget insights, each with a fallback for when the AI gets it wrong.</p><p><a class="btn" href="./assets/notes/Sammy_Olotu_Revolut_TechnicalPO_Asset.pdf" download>Download the Revolut note (PDF, 1 page)</a></p></article>
-<article class="entry" id="note-swoop"><p class="meta">Swoop, associate PM memo</p><h3>Getting past the Open Banking opt-in</h3><p>Businesses that skip the Open Banking connection fall back to manual documents, which can stall their funding match. The memo scopes three narrow AI workflows around that point.</p><p>I’d build the pre-call funding brief first. It’s internal, low risk and easy to measure in minutes saved.</p><p><a class="btn" href="./assets/notes/Sammy_Olotu_Swoop_APM_Asset.pdf" download>Download the Swoop note (PDF, 1 page)</a></p></article>
-<article class="entry" id="note-trading212"><p class="meta">Trading 212, graduate PM teardown</p><h3>Keeping investing simple without hiding the risk</h3><p>Trading 212 describes its trade-off as “simplicity, functionality and client protection”. I looked at what that means for someone opening a first ISA and choosing a Pie.</p><p>I proposed one line about downside risk beneath past returns and one optional question about time horizon, with an A/B test to check that neither puts people off.</p><p><a class="btn" href="./assets/notes/Sammy_Olotu_Trading212_GradPM_Asset.pdf" download>Download the Trading 212 note (PDF, 1 page)</a></p></article>
-<article class="entry" id="note-wheely"><p class="meta">Wheely, associate PM proposal</p><h3>The gap between landing and pickup</h3><p>Without Meet & Greet, the chauffeur phones after the passenger lands. If a flight number isn’t recognised, the booking falls back to manual entry. Both are awkward moments in a premium service.</p><p>I proposed a one-tap exit selector, a shared pickup timeline and a clearer fallback for unmatched flights.</p><p><a class="btn" href="./assets/notes/Sammy_Olotu_Wheely_APM_Asset.pdf" download>Download the Wheely note (PDF, 1 page)</a></p></article>
+<article class="entry" id="note-revolut">
+<div class="art"><img src="./assets/img/scene-notes.webp" width="960" height="342" alt=""></div>
+<p class="meta">Revolut, product framework</p><h2>Where AI belongs, and where rules do</h2><p>A decision matrix for a bank with more than 85 million customers. Fixed rules handle anything irreversible or legally exact, such as moving money. AI handles messy input, such as working out what a support message is asking for.</p><p>I applied it to support triage, scam warnings and budget insights, each with a fallback for when the AI gets it wrong.</p><div class="full-note">
+<div class="section">
+  <h3>The principle</h3>
+  <p>
+    <span class="tag tag-fact">Fact</span> Revolut publicly highlights in-house AI/ML models detecting <strong>&gt;95% of attempted scams</strong> (over £632M in potentially fraudulent transactions prevented), 24/7 in-app chat support in <strong>100+ languages</strong>, and smart analytics inside its <strong>Budget Planner</strong>.<sup>[2–4]</sup>
+    <span class="tag tag-prop">Principle</span> Use <strong>deterministic rules</strong> where errors are irreversible or legally exact (money movement, policy bounds); use <strong>AI/ML</strong> where input is messy/unstructured (intent, anomaly patterns); and always design an <strong>explicit, calm fallback</strong> before shipping.
+  </p>
+</div>
+
+<div class="section">
+  <h3>Three parts of the app</h3>
+  <div class="scroll"><table>
+    <thead>
+      <tr>
+        <th scope="col">Customer Surface</th>
+        <th scope="col">Recommended Mode</th>
+        <th scope="col">Worst Failure Mode / Blast Radius</th>
+        <th scope="col">Deterministic Fallback &amp; Control</th>
+        <th scope="col">Key Eval Metrics</th>
+        <th scope="col">User-Test Focus</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>In-App Support Triage</strong><br><span class="muted">100+ langs, 24/7 chat<sup>[4]</sup></span></td>
+        <td><strong>AI draft/route + Rule gate</strong></td>
+        <td>Hallucinated policy answer or trapping an urgent fraud victim in a bot loop.</td>
+        <td>Hard keyword/signal bypass straight to human fraud team (<em>“stolen / sent to scammer”</em>); source-cited answers only; visible 1-tap escalate.</td>
+        <td>First-contact resolution, re-open rate, escalation time on urgent fraud.</td>
+        <td>Measure trust &amp; perceived trap-friction on ambiguous vs. urgent scenarios.</td>
+      </tr>
+      <tr>
+        <td><strong>Fraud / Scam Transfer Warnings</strong><br><span class="muted">&gt;95% detection claim<sup>[2]</sup></span></td>
+        <td><strong>ML risk score + Hard rule cooldown</strong></td>
+        <td><strong>False neg:</strong> irreversible loss.<br><strong>False pos:</strong> blocked urgent rent/travel payment &rarr; user ignores warnings.</td>
+        <td>Tiered friction by risk score (soft nudge &rarr; cooling-off timer &rarr; specialist review), never opaque dead-end blocks; clear “why this triggered” cue.</td>
+        <td>Prevented loss (£), false-positive rate, warning override &amp; repeat-scam rate.</td>
+        <td>Test comprehension of warning copy under time pressure (no dark patterns).</td>
+      </tr>
+      <tr>
+        <td><strong>Budget Planner / Spend Insights</strong><br><span class="muted">Daily limits &amp; analytics<sup>[5]</sup></span></td>
+        <td><strong>Rule math + AI narration</strong></td>
+        <td>Wrong arithmetic destroys credibility instantly (even a £1 miscalculation erodes trust).</td>
+        <td>All totals, FX &amp; caps computed deterministically in code; LLM only summarises trends/categories with 1-tap merchant recategorise fix.</td>
+        <td>Numeric accuracy (must be 100%), edit/override rate, 30-day active habit.</td>
+        <td>Check whether plain-English tips prompt action without feeling noisy/intrusive.</td>
+      </tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section">
+  <h3>How I’d run it</h3>
+  <div class="grid-3">
+    <div class="card">
+      <h4 class="card-title">1. Clear Requirements First</h4>
+      <ul>
+        <li>Write explicit <em>non-goals</em> &amp; failure-state rules (not just happy-path user stories).</li>
+        <li>Define exact escalation thresholds with Fraud/Ops &amp; Engineering upfront.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="card-title">2. Cross-Team Execution</h4>
+      <ul>
+        <li>Run tight 2-week sprints aligning Design, Eng, Data &amp; Ops on measurable milestones.</li>
+        <li>Cut scope ruthlessly when dependencies slip—protect core reliability over nice-to-haves.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="card-title">3. Test &amp; Iterate</h4>
+      <ul>
+        <li>Run small moderated usability tests on edge cases (stressed user, wrong flag, bad categorisation) before rollout.</li>
+        <li>Track both <em>outcome</em> and <em>guardrail</em> metrics; roll back cleanly if trust dips.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<p class="sources">
+  <strong>Sources:</strong>
+  [1] <a href="https://www.revolut.com/careers/position/graduate-programme-2027-product-owner-technical-554c4b14-c988-4c35-bd06-702acf4f36f7/">Revolut careers page</a> ·
+  [2] <a href="https://www.revolut.com/how-we-keep-your-money-safe/">How Revolut Protects Your Money</a> ·
+  [3] <a href="https://www.revolut.com/about-fraud-and-scam/">About Fraud &amp; Scams</a> ·
+  [4] <a href="https://www.revolut.com/contact-us/">Contact &amp; Support</a> ·
+  [5] <a href="https://www.revolut.com/customer-vulnerability/">Budget Planner &amp; Wellbeing</a>.
+  <em>Independent analysis, not affiliated with Revolut. Nothing here was shipped. Public info only; no assumptions made about Revolut’s internal architecture or model stack.</em>
+</p>
+</div>
+<p><a class="btn" href="./assets/notes/Sammy_Olotu_Revolut_Product_Note.pdf" download>Download this note (PDF, 1 page)</a></p></article>
+<article class="entry" id="note-swoop">
+<div class="art"><img src="./assets/img/scene-notes.webp" width="960" height="342" alt=""></div>
+<p class="meta">Swoop, onboarding memo</p><h2>Getting past the Open Banking opt-in</h2><p>Businesses that skip the Open Banking connection fall back to manual documents, which can stall their funding match. The memo scopes three narrow AI workflows around that point.</p><p>I’d build the pre-call funding brief first. It’s internal, low risk and easy to measure in minutes saved.</p><div class="full-note">
+<div class="section">
+  <h3>Where onboarding can stall</h3>
+  <div class="flow">
+    <div class="flow-step"><div class="step-h">1. Funding Goal</div>SME selects loans, equity, or grants via <em>get-started</em> funnel.<sup>[1]</sup></div>
+    <div class="flow-step warn"><div class="step-h">2. Opt-In Boundary</div>Open Banking / accounting link is strictly opt-in (read-only API).<sup>[2]</sup></div>
+    <div class="flow-step warn"><div class="step-h">3. Incomplete Data</div>Non-opt-in users revert to manual docs; missing fields stall matching.</div>
+    <div class="flow-step"><div class="step-h">4. Match + Expert</div>Smart match dashboard + Funding Manager phone review.<sup>[1]</sup></div>
+  </div>
+  <p>
+    <span class="tag tag-fact">Fact</span> Open Banking is optional and must ask explicit consent; it lets lenders analyse up to 2 years of records without manual forms.<sup>[2]</sup>
+    <span class="tag tag-assump">Assumption</span> Internal rework piles up in two places: (i) owners who skip Open Banking and submit patchy PDFs, and (ii) Funding Managers repeating the same manual summary work before calls.
+  </p>
+</div>
+
+<div class="section">
+  <h3>Three places AI could help</h3>
+  <div class="scroll"><table>
+    <thead>
+      <tr>
+        <th scope="col">Workflow Opportunity</th>
+        <th scope="col">What AI Automates (Narrow Scope)</th>
+        <th scope="col">Human / Rule Guardrail</th>
+        <th scope="col">Success Metric</th>
+        <th scope="col">Effort / Risk</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Pre-Call Funding Brief</strong><br><span class="tag tag-prop">Build First</span></td>
+        <td>Turn consented bank/accounting summaries + intake answers into a 1-page structured brief (cashflow flags, top 3 product matches, open questions) before the expert call.</td>
+        <td>Deterministic calcs for all ratios/amounts; AI drafts <em>prose only</em> with source links.</td>
+        <td>Minutes of Funding Manager prep saved per qualified SME.</td>
+        <td>Low / Low (internal tool, zero customer-facing risk).</td>
+      </tr>
+      <tr>
+        <td><strong>2. Missing-Doc &amp; Eligibility Triage</strong><br><span class="tag tag-prop">Hypothesis</span></td>
+        <td>For non-Open-Banking applicants, extract key fields from uploaded PDFs, spot inconsistencies vs. form inputs, and generate one consolidated follow-up checklist.</td>
+        <td>Never auto-reject or make credit decisions; flag low-confidence reads for Ops.</td>
+        <td>Reduction in back-and-forth emails &amp; days to lender-ready submission.</td>
+        <td>Med / Med (PII handling &amp; OCR accuracy checks req.).</td>
+      </tr>
+      <tr>
+        <td><strong>3. Plain-English Consent Helper</strong><br><span class="tag tag-prop">Hypothesis</span></td>
+        <td>Contextual explainer right at the Open Banking step answering <em>“what’s read-only?”</em> / <em>“which lenders see this?”</em> plus a clean manual-upload fallback—no dead ends.</td>
+        <td>Approved compliance copy library (FCA-reviewed); RAG restricted to vetted FAQ.</td>
+        <td>Open Banking opt-in completion rate &amp; non-opt-in funnel retention.</td>
+        <td>Low / Med (regulated credit-broker wording).</td>
+      </tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section">
+  <h3>The first one, scoped</h3>
+  <div class="grid-3">
+    <div class="card">
+      <h4 class="card-title">In Scope (v1) vs. Out</h4>
+      <ul>
+        <li><strong>In:</strong> Internal view for 1 product line (e.g., UK business loans); pull existing structured fields + 5-bullet call prep.</li>
+        <li><strong>Out:</strong> Automated lender submission, customer-facing credit scoring, equity/grant decks.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="card-title">Edge Cases &amp; Open Qs</h4>
+      <ul>
+        <li>Sparse &lt;6-month trading history or disconnected Open Banking token.</li>
+        <li>Multiple directors / subsidiary entities sharing one bank feed.</li>
+        <li><em>Ask Eng:</em> Latency &amp; existing CRM webhook format? What logs exist for audit?</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="card-title">Validation Plan</h4>
+      <ul>
+        <li>Shadow 3 Funding Managers for 1 day to map actual prep steps before writing a spec.</li>
+        <li>Pilot on 20 cases: require <strong>“would send/use without major rewrite” &ge;75%</strong> + zero numeric hallucinations before rollout.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<p class="sources">
+  <strong>Sources:</strong>
+  [1] <a href="https://swoopfunding.com/uk/about-swoop/how-swoop-works/">How Swoop Works</a> ·
+  [2] <a href="https://swoopfunding.com/uk/blog/open-banking/">Open Banking Guide</a> ·
+  [3] <a href="https://swoopfunding.com/uk/blog/dont-be-a-finance-dummy-the-swoop-guide-to-sme-finance-in-five-easy-steps/">SME Finance 5-Step Guide</a>.
+  <em>Independent analysis, not affiliated with Swoop. Nothing here was shipped. No confidential Swoop data used; internal Funding Manager workflows are framed as hypotheses to verify with Ops.</em>
+</p>
+</div>
+<p><a class="btn" href="./assets/notes/Sammy_Olotu_Swoop_Product_Note.pdf" download>Download this note (PDF, 1 page)</a></p></article>
+<article class="entry" id="note-trading212">
+<div class="art"><img src="./assets/img/scene-notes.webp" width="960" height="342" alt=""></div>
+<p class="meta">Trading 212, product teardown</p><h2>Keeping investing simple without hiding the risk</h2><p>Trading 212 describes its trade-off as “simplicity, functionality and client protection”. I looked at what that means for someone opening a first ISA and choosing a Pie.</p><p>I proposed one line about downside risk beneath past returns and one optional question about time horizon, with an A/B test to check that neither puts people off.</p><div class="full-note">
+<div class="section">
+  <h3>What people see today</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4 class="card-title"><span class="tag tag-fact">Fact</span> What Public Docs Offer Today</h4>
+      <ul>
+        <li>UK Stocks &amp; Shares ISA (£20k tax-free allowance) lets users invest in <strong>ready-made Pies</strong> or DIY shares/ETFs (no managed ISA).<sup>[2]</sup></li>
+        <li><strong>AutoInvest</strong> automates daily/weekly/bi-weekly/monthly contributions by target Pie %.<sup>[3]</sup></li>
+        <li>Legal Disclosure Notice flags that Model Pies rely on third-party assumptions &amp; historical data; returns aren’t guaranteed.<sup>[4]</sup></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="card-title"><span class="tag tag-assump">Analysis</span> First-Principles Problem</h4>
+      <ul>
+        <li>For a novice investor, AutoInvest + historical Pie previews feel effortless—which can mask <em>non-obvious risks</em> (concentration, FX swings on overseas equities, drawdown expectations).<sup>[4,5]</sup></li>
+        <li>Hiding nuance inside a separate PDF protects legally, but fails users at the decision moment. Blocking users with dense quizzes kills simplicity.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Two small changes</h3>
+  <div class="scroll"><table>
+    <thead>
+      <tr>
+        <th scope="col">Micro-Change</th>
+        <th scope="col">Exact Proposal</th>
+        <th scope="col">Client Protection Logic</th>
+        <th scope="col">Why It Keeps Flow Simple</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Inline “Assumption &amp; Downside” Strip</strong><br><span class="tag tag-prop">Proposal</span></td>
+        <td>Directly beneath any Pie’s historical return preview, add a 1-line plain-English context card: <em>“Historical backtest only · e.g. a £1,000 balance would have dipped to £X during its worst 12-mo period · FX affects non-GBP slices.”</em></td>
+        <td>Anchors realistic expectations right where users form them—without burying key caveats in an external PDF disclosure.</td>
+        <td>1 scannable line + optional “See breakdown” tap; zero extra screens, zero mandatory click-walls.</td>
+      </tr>
+      <tr>
+        <td><strong>2. Optional 10-Second Time-Horizon Nudge</strong><br><span class="tag tag-prop">Proposal</span></td>
+        <td>Before confirming the <em>first</em> recurring AutoInvest schedule, offer a single chip question: <em>“When might you need this money?”</em> (<em>&lt;2 yrs / 2–5 yrs / 5+ yrs</em>). If <em>&lt;2 yrs</em>, surface a gentle, non-blocking reminder that equity volatility can fall short-term (vs. Cash ISA wrapper awareness).</td>
+        <td>Reduces premature panic-selling during drawdowns and aligns tool choice with user time horizon—without giving personal financial advice.</td>
+        <td>1 tap (skippable); never blocks experienced investors or adds onboarding friction for DIY orders.</td>
+      </tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section">
+  <h3>How I’d test them</h3>
+  <div class="grid-3">
+    <div class="card">
+      <h4 class="card-title">Hypothesis</h4>
+      <p>New UK Stocks ISA users (&lt;1st recurring Pie deposit) who see the inline downside strip + horizon nudge will show <strong>fewer panic-cancellations / 90-day withdrawals</strong> without materially hurting AutoInvest activation.</p>
+    </div>
+    <div class="card">
+      <h4 class="card-title">Metrics &amp; Guardrails</h4>
+      <ul>
+        <li><strong>Primary:</strong> 30/90-day AutoInvest retention &amp; first-dip net retention.</li>
+        <li><strong>Comprehension:</strong> Post-flow 1-question micro-poll.</li>
+        <li><strong>Guardrail:</strong> &le;1.5% drop in first-order conversion; support ticket rate flat.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="card-title">Execution &amp; Risk Note</h4>
+      <ul>
+        <li>Split 50/50 on new UK ISA Pie creators (excl. existing funded accounts).</li>
+        <li><em>Compliance check:</em> All wording must be cleared by Compliance/Legal so it stays factual &amp; non-advisory under FCA rules.<sup>[2]</sup></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<p class="sources">
+  <strong>Sources:</strong>
+  [1] <a href="https://jobs.ashbyhq.com/trading212/46081f8b-caaa-4576-9d38-260630ba3bcc">Trading 212 careers page</a> ·
+  [2] <a href="https://helpcentre.trading212.com/hc/en-us/articles/32380375609117-Stocks-and-Shares-ISA">Stocks &amp; Shares ISA Help Article</a> ·
+  [3] <a href="https://helpcentre.trading212.com/hc/en-us/articles/30661163244317-Pies-AutoInvest-Introduction">Pies &amp; AutoInvest Guide</a> ·
+  [4] <a href="https://www.trading212.com/legal-documentation/uk/common/Disclosure-Notice_EN.pdf">Disclosure Notice PDF</a> ·
+  [5] <a href="https://www.trading212.com/legal-documentation/uk/isa/Key-Features_EN.pdf">Stocks ISA Key Features PDF</a>.
+  <em>Independent analysis, not affiliated with Trading 212. Nothing here was shipped. Product analysis only, not FCA/legal/financial advice. Public pages only; internal retention data is unknown.</em>
+</p>
+</div>
+<p><a class="btn" href="./assets/notes/Sammy_Olotu_Trading212_Product_Note.pdf" download>Download this note (PDF, 1 page)</a></p></article>
+<article class="entry" id="note-wheely">
+<div class="art"><img src="./assets/img/scene-notes.webp" width="960" height="342" alt=""></div>
+<p class="meta">Wheely, product proposal</p><h2>The gap between landing and pickup</h2><p>Without Meet & Greet, the chauffeur phones after the passenger lands. If a flight number isn’t recognised, the booking falls back to manual entry. Both are awkward moments in a premium service.</p><p>I proposed a one-tap exit selector, a shared pickup timeline and a clearer fallback for unmatched flights.</p><div class="full-note">
+<div class="section">
+  <h3>Where uncertainty appears</h3>
+  <div class="flow">
+    <div class="flow-step"><div class="step-h">1. Booking</div>Schedule up to 3 mo ahead; choose Meet &amp; Greet or kerbside.<sup>[2,3]</sup></div>
+    <div class="flow-step warn"><div class="step-h">2. Unmatched Flight</div>Manual airport/terminal/time fallback if lookup misses.<sup>[3]</sup></div>
+    <div class="flow-step"><div class="step-h">3. Gate Arrival</div>60-min free wait starts at gate arrival; rider can adjust +15/30/45/60m.<sup>[4]</sup></div>
+    <div class="flow-step warn"><div class="step-h">4. No Meet &amp; Greet</div>Chauffeur <em>calls after landing</em> to arrange meeting point.<sup>[3]</sup></div>
+    <div class="flow-step"><div class="step-h">5. Handoff</div>Booker/guest tracks car link + private in-app chat.<sup>[5]</sup></div>
+  </div>
+  <p>
+    <span class="tag tag-fact">Fact</span> Post-landing phone calls are the documented default when Meet &amp; Greet isn’t selected, and unmatched flights switch to manual entry.<sup>[3]</sup>
+    <span class="tag tag-assump">Assumption</span> Travellers exiting immigration with weak roaming signal—and executive assistants booking for others—disproportionately dislike surprise calls over silent, scannable status cues.
+  </p>
+</div>
+
+<div class="section">
+  <h3>Three improvements</h3>
+  <div class="scroll"><table>
+    <thead>
+      <tr>
+        <th scope="col">Proposal</th>
+        <th scope="col">UX Change (Minimal Surface)</th>
+        <th scope="col">Why It Protects Luxury Craft</th>
+        <th scope="col">Primary Metric</th>
+        <th scope="col">Key Trade-off</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>A. 1-Tap Kerbside Exit Selector</strong><br><span class="tag tag-prop">Proposal</span></td>
+        <td>Replace the default post-landing call with a silent push/banner: <em>“Door A / Short-stay bay / Need 15 min / Call me.”</em> Keep voice call as fallback if unread after 5 min.</td>
+        <td>Eliminates cold-call anxiety while preserving human warmth when actually wanted.</td>
+        <td>% kerbside pickups resolved without voice call; pickup wait-time variance.</td>
+        <td>Chauffeur app needs quick status sync; must not overwhelm drivers in moving traffic.</td>
+      </tr>
+      <tr>
+        <td><strong>B. Unified Handoff Timeline</strong><br><span class="tag tag-prop">Proposal</span></td>
+        <td>One calm 3-state card shared in both rider &amp; <em>“Book for Another Person”</em> links: <em>Waiting at gate → En route to bay → Chauffeur ready (exact spot)</em>.</td>
+        <td>Reduces “did they see my flight landed?” checking messages for EAs &amp; VIP guests.</td>
+        <td>Inbound support/chat messages per airport trip (esp. booked-for-others).</td>
+        <td>Strict copy restraint—never fabricate precision if GPS drifts in multi-storey garages.</td>
+      </tr>
+      <tr>
+        <td><strong>C. Assisted Flight Fallback</strong><br><span class="tag tag-prop">Proposal</span></td>
+        <td>When lookup fails, offer carrier + departure-city picker + optional manual note, and auto-flag the booking with an explicit <em>“Static pickup time”</em> badge.</td>
+        <td>Sets honest expectations upfront instead of implying live delay protection that isn’t active.</td>
+        <td>Late-arrival mismatch rate on manual-entry airport bookings.</td>
+        <td>Small extra step only shown on the edge case where lookup fails.</td>
+      </tr>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="section">
+  <h3>How I’d test them first</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4 class="card-title">Step 1 — Diagnose (No Guesswork)</h4>
+      <ul>
+        <li>Pull funnel split by <em>Meet &amp; Greet vs. kerbside</em> and <em>self-booked vs. Book-for-Another-Person</em>.</li>
+        <li>Tag chat/call logs for airport pickups: “location confusion” vs. “timing adjustment” vs. “unmatched flight.”</li>
+        <li>Shadow 5–8 chauffeur airport waits (driver-side reality often beats desk assumptions).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 class="card-title">Step 2 — Narrow Pilot &amp; Guardrails</h4>
+      <ul>
+        <li>Test <strong>Proposal A</strong> first at one high-volume London airport (e.g., LHR or LCY) before scaling globally.</li>
+        <li><strong>Success:</strong> lower voice-call/chat volume &amp; tighter rider-to-car handoff time.</li>
+        <li><strong>Guardrail:</strong> zero drop in post-ride CSAT / chauffeur rating or rise in late-pickup penalties.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<p class="sources">
+  <strong>Sources:</strong>
+  [1] <a href="https://job-boards.greenhouse.io/wheely/jobs/8217809003">Wheely careers page</a> ·
+  [2] <a href="https://wheely.com/en/services/airport-transfers">Airport Transfers</a> ·
+  [3] <a href="https://wheely.com/en/faq/uk/2394850-services/4134528-airport-transfers-and-automatic-flight-tracking">Flight Tracking &amp; Meet-and-Greet FAQ</a> ·
+  [4] <a href="https://wheely.com/en/faq-for-drivers/uk/2424650-service-standards/4197722-airport-journeys">Chauffeur Airport Standards</a> ·
+  [5] <a href="https://wheely.com/en/essentials/perfect-airport-transfers">Perfect Airport Transfers</a>.
+  <em>Independent analysis, not affiliated with Wheely. Nothing here was shipped. No confidential Wheely data was used. Operational friction points marked “Assumption” require validation against internal logs.</em>
+</p>
+</div>
+<p><a class="btn" href="./assets/notes/Sammy_Olotu_Wheely_Product_Note.pdf" download>Download this note (PDF, 1 page)</a></p></article>
 </article>
 </main>
 <nav class="wrap next" aria-label="Site"><a href="./index.html">Back to the workshop</a><a href="./work.html">All work</a></nav>

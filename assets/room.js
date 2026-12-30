@@ -2,9 +2,8 @@
 // Coordinates below are pixels in the 2736 x 1462 artwork.
 (() => {
   const stage = document.querySelector('.stage'), canvas = document.querySelector('.stage canvas');
-  const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const room = window.room = {
-    moving: !calm.matches, open: false, hover: [0, 0, 0, 0], spot: [0, 0, 0], target: { hover: [0, 0, 0, 0], spot: 0, x: 0, y: 0 },
+    moving: true, open: false, hover: [0, 0, 0, 0], spot: [0, 0, 0], target: { hover: [0, 0, 0, 0], spot: 0, x: 0, y: 0 },
     wake() {}, start: 0, ready: false
   };
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });

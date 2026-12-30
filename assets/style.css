@@ -94,7 +94,7 @@ dialog.small{height:fit-content;max-height:86dvh;width:min(760px,82vw)}
 dialog[open]{display:flex;flex-direction:column;animation:rise .42s cubic-bezier(.2,.7,.2,1)}
 dialog::backdrop{background:radial-gradient(#0a10131f,#070b0d80);backdrop-filter:blur(9px);animation:veil .42s}
 @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.975)}}@keyframes veil{from{opacity:0}}
-.bar{display:flex;align-items:center;gap:1.4rem;padding:.35rem 1.5rem;border-bottom:1px solid var(--line);flex:none}
+.bar{position:relative;display:flex;align-items:center;gap:1.4rem;padding:.35rem 1.5rem;border-bottom:1px solid var(--line);flex:none}
 .bar a,.bar button{min-height:44px;display:inline-flex;align-items:center;padding:0}
 .bar button{color:var(--ink);font:400 1.1rem var(--serif)}.bar button:hover{color:var(--brass)}.bar .close{margin-left:auto}
 .sheet{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:#b18a50 transparent}.sheet:focus{outline:0}
@@ -144,8 +144,33 @@ thead th{color:var(--ink);font:400 1.15rem var(--serif);border:0}tbody th{font-w
 .case .works h2{font-size:1.6rem;margin:0 0 .4rem;transition:color .2s}.works p:last-child{margin:0;max-width:56ch}
 .case .index{list-style:none;padding:0;margin:0;max-width:none}.case .index li{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem;margin:0;border-top:1px solid var(--line);align-items:center}
 .index a{min-height:46px;display:flex;align-items:center;padding:.4rem 0}.index span{color:var(--muted);font-size:1.05rem;line-height:1.3}
-.entry{border-top:1px solid var(--line);padding-block:1.8rem;scroll-margin-top:calc(var(--bar) + 10px)}.entry h3{font-size:1.7rem;margin:0 0 .7rem!important}.entry p{max-width:66ch}.entry p:last-child{margin:0}
-.sheet .entry{border:0;padding:2.3rem clamp(1.4rem,5vw,3.2rem) 2.8rem;margin:0}.sheet .entry h3{font-size:2.2rem}
+.entry{border-top:1px solid var(--line);padding-block:1.8rem;scroll-margin-top:calc(var(--bar) + 10px)}.case .entry h2,.entry.case h2{font-size:clamp(1.7rem,3vw,2.2rem);margin:0 0 .7rem}.entry p{max-width:66ch}.entry p:last-child{margin:0}
+.sheet .entry.case{border:0;padding-bottom:2.8rem;margin-block:0}
+/* painted scene at the top of a panel */
+.sheet,body.page main{container-type:inline-size}
+.case:has(>.art){padding-top:0}
+.art{position:relative;width:100cqw;margin-left:calc(50% - 50cqw);height:clamp(150px,30cqw,350px);overflow:hidden;margin-bottom:clamp(-3.4rem,-4.4cqw,-1.8rem);
+  -webkit-mask:linear-gradient(#000 42%,#0008 66%,#0002 84%,transparent);mask:linear-gradient(#000 42%,#0008 66%,#0002 84%,transparent)}
+.art img{width:100%;height:116%;object-fit:cover;object-position:50% 45%;transform:translateY(calc(var(--s,0)*.28px)) scale(1.03);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{scale:1.07;translate:0 -1.5%}}
+.art+*{position:relative;text-shadow:0 1px 3px #0d1518,0 0 14px #0d1518}.art+* .meta,.art+.meta{color:#e6c78e}
+.case .entry .art{display:none}
+.small .art{height:190px;margin-bottom:-1.7rem}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--brass);transform:scaleX(var(--p,0));transform-origin:0 50%;pointer-events:none}
+/* things that arrive as you reach them */
+.rise{opacity:0;transform:translateY(18px)}.rise.in{opacity:1;transform:none;transition:opacity .6s,transform .7s cubic-bezier(.2,.7,.2,1)}
+.rise .bars i::before{transform:scaleX(0);transform-origin:0 50%}.rise.in .bars i::before{transform:none;transition:transform 1s .15s cubic-bezier(.2,.7,.2,1)}
+.rise.in .bars li:nth-child(2) i::before{transition-delay:.28s}.rise.in .bars li:nth-child(n+3) i::before{transition-delay:.4s}
+.rise svg path[fill=none]{stroke-dasharray:1;stroke-dashoffset:1}.rise.in svg path[fill=none]{stroke-dashoffset:0;transition:stroke-dashoffset 2.2s .3s ease-in-out}
+/* product notes */
+.full-note{margin:2.4rem 0 1.8rem}.full-note h3{font-size:1.55rem;margin:2.4rem 0 .8rem}.full-note p{max-width:70ch}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin:0 0 1.2rem}
+.flow-step{border:1px solid var(--line);border-top:2px solid #6d7f80;padding:.75rem .9rem;font-size:1.05rem;line-height:1.38;background:#ffffff06}.flow-step.warn{border-top-color:var(--brass);background:#d2ab6c14}
+.step-h,.card-title{font:400 1.18rem/1.25 var(--serif);color:var(--ink);margin:0 0 .35rem}
+.grid-2,.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.card{border:1px solid var(--line);padding:1.1rem 1.25rem;background:#ffffff06}.card ul{margin:0;padding-left:1.1rem}.card p{margin:0}
+.tag{font-size:.95rem;color:#1b150b;background:var(--brass);border-radius:2px;padding:.05em .5em;margin-right:.3em}.tag-fact{background:#9fd6cd}.tag-assump{background:#d9c9a4}
+.full-note table{min-width:820px;font-size:1.05rem}.full-note sup{line-height:0;color:var(--muted)}.full-note .muted,.sources{color:var(--muted)}.sources{font-size:1.02rem}
 .case .jobs{list-style:none;margin:0 0 2rem;padding:0;max-width:none}
 .jobs>li{display:grid;grid-template-columns:180px 1fr;gap:.4rem 2.2rem;padding-block:1.7rem;border-top:1px solid var(--line);margin:0!important}
 .jobs .when{color:var(--brass)}.jobs .when span{display:block;color:var(--muted)}.case .jobs h2{font-size:1.45rem;margin:0 0 .2rem}.jobs .what{color:var(--muted);margin-bottom:.6rem}
@@ -173,7 +198,7 @@ dt{color:var(--brass)}dd{margin:0}
 }
 @media (max-height:560px){:root{--bar:46px}.plaque{font-size:clamp(.74rem,1.2cqw,1rem)}.hint{bottom:auto;top:.5rem;font-size:1rem}.motion{bottom:auto;top:.1rem;right:.4rem;font-size:.95rem}
   .hello{padding-bottom:1.2rem}.hello .name{font-size:2.6rem}}
-/* movement off: by the visitor's system setting or the pause button; the play button overrides the setting */
+/* movement off: by the stop button in the room; standalone pages follow the visitor's system setting */
 .paused *,.paused *::before,.paused *::after,.paused *::backdrop{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){html:not(.moving) *,html:not(.moving) *::before,html:not(.moving) *::after,html:not(.moving) *::backdrop{animation:none!important;transition:none!important}}
 @media print{.top,.next,video{display:none}body{background:#fff;color:#000}}
