@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AirStream control panel redesign | Sammy Olotu</title>
+<meta name="description" content="How a rainfall test found the leak in an industrial cable-blowing machine, and the two redesigns that followed.">
+<link rel="canonical" href="https://sammyolotu.github.io/projects/cbs-airstream.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AirStream control panel redesign | Sammy Olotu">
+<meta property="og:description" content="How a rainfall test found the leak in an industrial cable-blowing machine, and the two redesigns that followed.">
+<meta property="og:url" content="https://sammyolotu.github.io/projects/cbs-airstream.html">
+<meta property="og:image" content="https://sammyolotu.github.io/assets/img/social-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a2a31">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231c2c33'/%3E%3Cpath d='M7 27V15a9 9 0 0 1 18 0v12zM16 6v21M7 17h18' fill='none' stroke='%23cda566' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/Marcellus-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main"><div class="wrap">
+<a class="brand" href="../index.html">Sammy Olotu</a>
+<ul><li><a href="../index.html#work">Work</a></li><li><a href="../index.html#about">About</a></li><li><a href="../index.html#contact">Contact</a></li></ul>
+</div></nav>
+<main id="main">
+<article class="case">
+<header><p class="meta">Engineering in Education Scheme with CBS Products, 2018–19</p><h1>Finding the leak in a cable-blowing machine</h1><p class="standfirst">A watering can and some moisture paper showed where the water was getting in. That led to two redesigns: one for now and one for later.</p></header>
+<dl class="spec"><div><dt>My role</dt><dd>Devised the water-ingress test</dd></div><div><dt>Team</dt><dd>Five Oakham School students</dd></div><div><dt>Client</dt><dd>CBS Products (KT) Ltd</dd></div><div><dt>Result</dt><dd>EES Innovation Award, 2019</dd></div></dl>
+<h2>The problem</h2>
+<p>CBS Products made more than 100 AirStream machines a year. They’re used to install underground fibre-optic cable, so they work outdoors. The company brought us three problems with the control panel:</p>
+<ul><li>Water got into the control box and damaged the wiring, so machines came back for repair.</li><li>Each panel took about three hours to build, including around 70 soldered joints.</li><li>An earlier pulse counter didn’t work with the current motor, so CBS had to buy an expensive replacement.</li></ul>
+
+<h2>Finding the leak</h2>
+<p>Sealing the whole enclosure would have meant guessing. I came up with a test to find the exact spot.</p>
+<p>We took the panel off, held it over a basin and poured 500 ml of water over it from a watering can to simulate rain. Then we checked inside with blue cobalt chloride paper, which turns pink when it touches moisture.</p>
+<p>The water was coming in along the sides of the display bezel. We could now fix one part instead of redesigning the entire box.</p>
+<p>We also used an oscilloscope to compare the motor’s raw pulse signal with the cleaned-up one from the expensive counter. We wanted to understand what a cheaper replacement would need to do.</p>
+
+<h2>Prototyping the panel</h2>
+<p>At Loughborough Design School we laser-cut five acrylic layouts and gave them to CBS engineers to try. The controls they used least moved out of the main area.</p>
+<p>Our first circuit board failed because we’d printed it as a mirror image. The second build worked. It was a cheap way to learn to check a design before making it.</p>
+
+<h2>Two answers, for now and for later</h2>
+<p><strong>Mark 1</strong> kept the familiar switches and LCD. A custom circuit board replaced the hand wiring, and a new panel gave the screen a better seal. It cost slightly more in parts but saved about two hours of assembly.</p>
+<p><strong>Mark 2</strong> was a bigger change. An Arduino, a membrane keypad and an LCD replaced the pulse counter and the bulky switches. It cost 32.3% less per unit and showed no faults on the bench, but nobody had tried it in the field.</p>
+<figure class="panel"><ul class="bars" aria-label="Component cost per unit"><li><span>Original panel</span><b>£510.44</b><i style="--v:99.1%"></i></li><li><span>Mark 1</span><b>£515.02</b><i style="--v:100%"></i></li><li class="hi"><span>Mark 2</span><b>£345.42</b><i style="--v:67.1%"></i></li></ul><figcaption>Cost per unit.</figcaption></figure>
+<div class="scroll"><table><thead><tr><th scope="col"></th><th scope="col">Original</th><th scope="col">Mark 1</th><th scope="col">Mark 2</th></tr></thead><tbody>
+<tr><th scope="row">Change in unit cost</th><td>None</td><td>+£4.58 (+0.9%)</td><td>−£165.02 (−32.3%)</td></tr>
+<tr><th scope="row">Assembly</th><td>About 3 hours</td><td>About 2 hours saved (estimate)</td><td>Not estimated separately</td></tr>
+<tr><th scope="row">Evidence</th><td>In production</td><td>Uses familiar, proven parts</td><td>Bench-tested only</td></tr>
+<tr><th scope="row">CBS’s decision</th><td>Replace</td><td>Use immediately</td><td>Future model, after field tests</td></tr></tbody></table></div>
+
+<h2>The outcome</h2>
+<p>The managing director chose Mark 1 for immediate use and kept Mark 2 as a future model, subject to field testing. I don’t know whether Mark 1 went on to full production after the project ended.</p>
+<p>Our team won the EES 2019 Innovation Award, sponsored by Airbus, from more than 100 East Midlands schools.</p>
+<figure><img src="../assets/img/ees-2019-award.webp" width="900" height="600" loading="lazy" alt="Five students and three CBS Products staff behind the AirStream machine, which has its new white control panel, and the glass award."><figcaption>The team with CBS Products staff, the machine and the award. Photo: <a href="https://x.com/OakhamSch/status/1134032529567232000">@OakhamSch, 30 May 2019</a>.</figcaption></figure>
+
+<h2>What I took from it</h2>
+<p>Mark 2 was the more exciting design, and the saving made it tempting to push. But CBS already had machines coming back from the field. Swapping a known fault for an untested system would have been a poor trade.</p>
+<p>Recommending the less exciting option first solved the urgent problem and gave the cheaper one time to prove itself. I still think about rollouts that way: what do we know, what are we hoping, and which one is the customer relying on?</p>
+</article>
+</main>
+<nav class="wrap next" aria-label="Projects"><a href="../index.html#work">All projects</a><a href="./networth.html">Next: NetWorth</a></nav>
+<footer><div class="wrap"><p>Sammy Olotu, 2026</p></div></footer>
+</body>
+</html>

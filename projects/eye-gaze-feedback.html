@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eye-gaze visual feedback | Sammy Olotu</title>
+<meta name="description" content="An MEng project adding visual feedback to a gaze-controlled robot arm interface.">
+<link rel="canonical" href="https://sammyolotu.github.io/projects/eye-gaze-feedback.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Eye-gaze visual feedback | Sammy Olotu">
+<meta property="og:description" content="An MEng project adding visual feedback to a gaze-controlled robot arm interface.">
+<meta property="og:url" content="https://sammyolotu.github.io/projects/eye-gaze-feedback.html">
+<meta property="og:image" content="https://sammyolotu.github.io/assets/img/social-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a2a31">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231c2c33'/%3E%3Cpath d='M7 27V15a9 9 0 0 1 18 0v12zM16 6v21M7 17h18' fill='none' stroke='%23cda566' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/Marcellus-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main"><div class="wrap">
+<a class="brand" href="../index.html">Sammy Olotu</a>
+<ul><li><a href="../index.html#work">Work</a></li><li><a href="../index.html#about">About</a></li><li><a href="../index.html#contact">Contact</a></li></ul>
+</div></nav>
+<main id="main">
+<article class="case">
+<header><p class="meta">MEng research project. University of Bristol, 2023–24</p><h1>Showing people what their eyes just selected</h1><p class="standfirst">If you control a robot arm by looking at it, how do you know it understood you? I built a set of lights to answer that.</p></header>
+<dl class="spec"><div><dt>My role</dt><dd>Individual project</dd></div><div><dt>Methods</dt><dd>Inclusive design, usability testing</dd></div><div><dt>Built with</dt><dd>ROS2, micro-ROS, Arduino RP2040, Docker</dd></div><div><dt>Result</dt><dd>77.4 SUS, six lab participants</dd></div></dl>
+<h2>The problem</h2>
+<p>Tetraplegia is paralysis affecting all four limbs, often after a spinal cord injury. It takes away physical independence, and it can affect mental health too. Spinal cord injury care costs the NHS an estimated £1.43 billion a year (McDaid et al., 2019).</p>
+<p>Researchers at Bristol Robotics Laboratory had already built a system that lets someone direct a robot arm by looking at a 3×3 grid (Nunez Sardinha et al., 2023). It scored 75.36 on the System Usability Scale, or SUS, which is a good result. But participants reported fatigue and problems with precision, and they asked for feedback on which button they’d selected.</p>
+<p>My hypothesis was that lighting up the interface would make it easier to use.</p>
+
+<h2>How I approached it</h2>
+<p>My research proposal followed the Waterfall model of Inclusive Design: understand what people need, design, test, then re-evaluate. For the dissertation I moved to an Agile, fail-fast approach and checked each iteration against the requirements using a V-model. Building small things quickly suited a project with this many unknowns.</p>
+<p>I mapped the stakeholders, the wider context and the user’s journey from first hearing about the device to maintaining it. One finding shaped the design. Carers interact with the system constantly, so the feedback had to be visible to them as well as to the person wearing the glasses.</p>
+<div class="panel"><h3>Who I didn’t test with</h3><p>I didn’t test with people with tetraplegia. Ethical approval would have taken longer than the project allowed, and I didn’t want to expose a sensitive group to an underdeveloped prototype. I used secondary research into lived experience instead, which isn’t a substitute for their feedback.</p></div>
+
+<h2>Three ways to light a button</h2>
+<div class="scroll"><table><thead><tr><th scope="col">Concept</th><th scope="col">Strength</th><th scope="col">Weakness</th></tr></thead><tbody>
+<tr><th scope="row">One LED per tile, brighter as you keep looking</th><td>Cheap, with few parts</td><td>Can obscure the symbol</td></tr>
+<tr><th scope="row">Nine LEDs filling in sequence</th><td>Shows progress most clearly</td><td>Costs more, needs more computing, can still obscure the symbol</td></tr>
+<tr><th scope="row">Four LEDs around the edge</th><td>Keeps the symbol clear, and works with E-ink panels that can’t be backlit</td><td>Not built or tested in this project</td></tr></tbody></table></div>
+<p>I built the first one. It was the cheapest and simplest way to put feedback in front of people.</p>
+
+<h2>What I built</h2>
+<p>The prototype used Pupil Neon eye-tracking glasses, addressable LEDs, laser-cut card covers and an Arduino RP2040. ROS2 published where the person was looking, and a micro-ROS node on the Arduino lit the matching tile. I packaged the software in Docker so other researchers could reproduce the setup.</p>
+<p>I made two demonstrations: the robot arm control grid, and a piano that plays whichever key you look at.</p>
+<div class="two"><figure><video muted playsinline controls preload="metadata" poster="../assets/img/robot-arm-demo-poster.webp" width="576" height="432" aria-label="Robot arm demonstration, no sound"><source src="../assets/video/robot-arm-demo.mp4" type="video/mp4"></video><figcaption>The arm moving under gaze control. No sound. Cropped so the participant can’t be identified.</figcaption></figure>
+<figure><video muted playsinline controls preload="metadata" poster="../assets/img/piano-demo-poster.webp" width="478" height="358" aria-label="Eye-gaze piano demonstration, no sound"><source src="../assets/video/piano-demo.mp4" type="video/mp4"></video><figcaption>The piano. The light follows the key being looked at. No sound.</figcaption></figure></div>
+<p>The lights turned out to be useful for finding faults too. If the wrong tile lights up, the eye tracking is off. If the right tile lights up and the arm still moves the wrong way, the problem is in the control system.</p>
+
+<h2>What the tests showed</h2>
+<p>Six healthy participants from the robotics lab, three men and three women, used the grid for a simplified pick-and-place task with one block.</p>
+<figure class="panel"><ul class="bars" aria-label="System Usability Scale scores out of 100"><li class="hi"><span>This prototype, average of six people</span><b>77.4</b><i style="--v:77.4%"></i></li><li><span>“Good” benchmark</span><b>71.4</b><i style="--v:71.4%"></i></li></ul><figcaption>System Usability Scale, out of 100.</figcaption></figure>
+<p>In a short follow-up survey, 67% found it intuitive and 67% reported no fatigue. Some feedback suggested that poor eyesight could affect tracking, which prescription lenses for the glasses could help with.</p>
+<p>This is promising, but it’s a small sample of healthy people who work with robots. The task was also simpler than the one in the earlier study, so 77.4 and 75.36 can’t be compared directly.</p>
+<p>One expert lab technician tried the piano by playing “Twinkle, Twinkle, Little Star”. Tracking slipped near the edges when the head moved. When the head stayed still and only the eyes moved, which is closer to how someone with tetraplegia might use it, it tracked accurately. The technician also suggested tuning how long you need to look at a key before it plays.</p>
+
+<h2>What comes next</h2>
+<p>I designed a second version but haven’t tested it. It has a custom circuit board, drawn in KiCad, with nine RGB LEDs, a wireless ESP32 XIAO, a battery and a charging coil. The housing has a snap-on lid and a sliding window, so the symbols can be swapped for different people’s needs without making new parts.</p>
+
+<h2>What I’d do differently</h2>
+<p>I’d start the ethics process at the very beginning, so that people with tetraplegia could help shape the design. I’d also repeat the earlier study’s full test with a larger group. Then I could say whether the lights made a difference, and not just that people liked using them.</p>
+</article>
+</main>
+<nav class="wrap next" aria-label="Projects"><a href="../index.html#work">All projects</a><a href="./cbs-airstream.html">Next: AirStream redesign</a></nav>
+<footer><div class="wrap"><p>Sammy Olotu, 2026</p></div></footer>
+</body>
+</html>
