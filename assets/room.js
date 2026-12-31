@@ -13,7 +13,7 @@
   const FS = `precision highp float;
 varying vec2 v;
 uniform sampler2D uRoom,uLight,uDepth,uSky,uSpr,uOrder;
-uniform float uT,uPower;uniform vec2 uM;uniform vec4 uH;uniform vec3 uSpot,uClock;
+uniform float uT,uPower,uDay;uniform vec2 uM;uniform vec4 uH;uniform vec3 uSpot,uClock;
 const vec2 R=vec2(2736.,1462.);
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -24,7 +24,7 @@ float bump(vec2 p,vec2 c,vec2 r){vec2 q=(p-c)/r;return exp(-dot(q,q));}
 vec2 turn(vec2 p,vec2 c,float r,float a){vec2 q=p-c;return length(q)<r?c+rot(q,a):p;}
 vec2 needle(vec2 p,vec2 c,float r,float k){vec2 q=p-c;float l=length(q);if(l>r)return p;
   return c+rot(q,(.13*sin(uT*.7+k*2.4)+.05*sin(uT*3.1+k*5.))*(1.-smoothstep(r*.72,r,l)));}
-vec4 sprite(vec2 p,vec2 at,vec2 size){if(p.x<1.||p.y<1.||p.x>size.x-1.||p.y>size.y-1.)return vec4(0.);return texture2D(uSpr,(p+at)/512.);}
+vec4 sprite(vec2 p,vec2 at,vec2 size){if(p.x<1.||p.y<1.||p.x>size.x-1.||p.y>size.y-1.)return vec4(0.);return texture2D(uSpr,(p+at)/256.);}
 float hand(vec2 p,float a,float len,float w){vec2 d=vec2(sin(a),-cos(a));float h=clamp(dot(p,d),-6.,len);return 1.-smoothstep(w-.6,w+.7,length(p-d*h));}
 float plume(vec2 p,vec2 b,float h,float w,float k){float y=(b.y-p.y)/h;if(y<0.||y>1.)return 0.;
   float x=(p.x-b.x)-(noise(vec2(y*2.2-uT*.22,k))-.5)*70.*y-10.*y;float s=w*(.25+y*1.3);
@@ -33,73 +33,74 @@ void main(){
   vec2 q=v*R,p=q;float d=0.;
   for(int i=0;i<4;i++){d=texture2D(uDepth,p/R).r;p=q-uM*(d-.28)*vec2(36.,17.);}
   // small living movements
-  p.y+=sin(uT*1.15)*1.6*bump(p,vec2(1345.,620.),vec2(80.,105.));
-  p+=vec2(.8*sin(uT*2.3),1.3*sin(uT*1.7))*smoothstep(-.2,.6,sin(uT*.31))*bump(p,vec2(1528.,640.),vec2(44.,30.));
-  float hop=max(0.,sin(uT*.8)*sin(uT*2.9)-.55)*7.;p.y+=hop*bump(p,vec2(1131.,651.),vec2(14.,16.));
-  p=needle(p,vec2(158.,90.),25.,1.);p=needle(p,vec2(490.,206.),18.,2.);p=needle(p,vec2(668.,275.),14.,3.);
-  p=needle(p,vec2(2085.,213.),18.,4.);p=needle(p,vec2(2174.,181.),19.,5.);p=needle(p,vec2(2239.,156.),21.,6.);p=needle(p,vec2(2340.,112.),23.,7.);p=needle(p,vec2(2440.,79.),24.,8.);
-  p=turn(p,vec2(1694.,524.),16.,-uT*.22);p=turn(p,vec2(1694.,574.),14.,uT*.30);
+  p.y+=sin(uT*1.15)*1.5*bump(p,vec2(1345.,610.),vec2(120.,110.));
+  p.y+=(1.6*sin(uT*.9)+.6*sin(uT*2.3))*bump(p,vec2(1345.,765.),vec2(210.,62.));
+  float hop=max(0.,sin(uT*.8)*sin(uT*2.9)-.55)*7.;p.y+=hop*bump(p,vec2(1114.,618.),vec2(12.,17.));
+  p=needle(p,vec2(168.,79.),23.,1.);p=needle(p,vec2(486.,193.),18.,2.);p=needle(p,vec2(660.,259.),13.,3.);
+  p=needle(p,vec2(2062.,198.),17.,4.);p=needle(p,vec2(2152.,168.),17.,5.);p=needle(p,vec2(2218.,143.),18.,6.);p=needle(p,vec2(2328.,99.),21.,7.);p=needle(p,vec2(2421.,64.),22.,8.);
+  p=turn(p,vec2(1673.,500.),15.,-uT*.22);p=turn(p,vec2(1677.,542.),14.,uT*.30);
+  p=turn(p,vec2(1259.,733.),26.,uT*.16);p=turn(p,vec2(1470.,727.),25.,-uT*.16);
+  vec2 hang=p-vec2(881.,104.);p+=(rot(hang,.007*sin(uT*.85)+.003*sin(uT*1.9))-hang)*(1.-smoothstep(56.,92.,length(p-vec2(881.,419.))));
   vec4 L=texture2D(uLight,p/R),D=texture2D(uDepth,p/R),O=texture2D(uOrder,p/R);
   float water=L.b*step(480.,p.y),sky=L.b*(1.-step(480.,p.y));
   vec2 w=vec2(2.6*sin(p.y*.42+uT*1.5)+1.6*sin(p.y*.23-uT*.9),1.2*sin(p.x*.05+uT*1.1))*water;
   vec3 c=texture2D(uRoom,(p+w)/R).rgb;
   float sunny=.62+.55*noise(vec2(uT*.055,3.));
+  vec3 warm=mix(vec3(1.,.66,.30),vec3(1.,.90,.68),uDay);
   // sky, airship, river
   if(sky>.004){
-    float a=fract(uT/44.),b=fract(a+.5);vec2 dr=vec2(52.,-5.),o=vec2(1050.,40.),z=vec2(480.,420.);
+    float a=fract(uT/44.),b=fract(a+.5);vec2 dr=vec2(46.,-4.),o=vec2(1040.,100.),z=vec2(460.,380.);
     vec3 s=mix(texture2D(uSky,(p-dr*(a-.5)-o)/z).rgb,texture2D(uSky,(p-dr*(b-.5)-o)/z).rgb,abs(1.-2.*a));
-    vec2 sp=p-vec2(mix(925.,1540.,fract(uT/150.+.12)),150.+3.*sin(uT*.35));
-    vec4 k=sprite(sp,vec2(130.,0.),vec2(130.,98.));s=mix(s,k.rgb*1.02,k.a);
+    vec2 sp=p-vec2(mix(915.,1520.,fract(uT/150.+.27)),140.+3.*sin(uT*.35));
+    vec4 k=sprite(sp,vec2(0.,120.),vec2(124.,96.));s=mix(s,k.rgb*1.02,k.a);
     c=mix(c,s,sky);
   }
-  c+=water*vec3(1.,.72,.36)*smoothstep(.62,.9,noise(vec2(p.x*.07-uT*.25,p.y*.42+uT*.55)))*.34*sunny;
+  c+=water*mix(vec3(1.,.62,.36),vec3(1.,.96,.84),uDay)*smoothstep(.62,.9,noise(vec2(p.x*.07-uT*.25,p.y*.42+uT*.55)))*.34*sunny;
   // skylights and mirror: clouds passing overhead
   c*=1.+D.g*(fbm(p*vec2(.0042,.006)+vec2(uT*.045,0.))-.46)*.75;
   // things that hang and turn
-  vec2 op=vec2(892.,112.)+rot(p-vec2(892.,112.),.011*sin(uT*.85)+.004*sin(uT*1.9));
-  vec4 k=sprite(op-vec2(824.,108.),vec2(300.,100.),vec2(136.,412.));c=mix(c,k.rgb,k.a);
-  vec2 g=p-vec2(2531.,86.);
-  if(dot(g,g)<4200.){vec2 e=rot(vec2(g.x*1.115,g.y),-uT*.11);k=sprite(vec2(e.x/1.115,e.y)+vec2(55.,62.),vec2(0.),vec2(110.,124.));c=mix(c,k.rgb*(1.+.10*dot(normalize(g+.01),vec2(-.5,-.8))),k.a);}
+  vec2 g=p-vec2(2514.,74.);
+  if(dot(g,g)<3300.){vec4 k=sprite(rot(g,-uT*.11)+56.,vec2(0.),vec2(112.));c=mix(c,k.rgb*(1.+.10*dot(normalize(g+.01),vec2(-.5,-.8))),k.a);}
   // the clock keeps the visitor's time
-  g=p-vec2(1694.,440.);
-  if(dot(g,g)<1900.){g.x*=1.06;float h=hand(g,uClock.x,21.,3.4),m=hand(g,uClock.y,32.,2.7);c=mix(c,vec3(.05,.04,.06),max(h,m)*.9);
+  g=p-vec2(1672.,419.);
+  if(dot(g,g)<1700.){g.x*=1.04;float h=hand(g,uClock.x,21.,3.4),m=hand(g,uClock.y,32.,2.7);c=mix(c,vec3(.05,.04,.06),max(h,m)*.9);
     c=mix(c,vec3(.95,.74,.38),max(hand(g,uClock.x,20.,1.6),hand(g,uClock.y,31.,1.)));c=mix(c,vec3(.35,.95,.88),hand(g,uClock.z,33.,.5)*.8);}
   // sunlight across the floor and desk
   c*=1.+L.g*(sunny-.86)*.95;
   float ang=(p.x-1295.)/(p.y+330.);
   float beam=smoothstep(.40,.10,abs(ang))*smoothstep(200.,620.,p.y)*(1.-smoothstep(1050.,1440.,p.y));
   beam*=(.40+.80*noise(vec2(ang*15.+uT*.02,uT*.05)))*(1.-smoothstep(.34,.56,D.r));
-  c+=vec3(1.,.66,.30)*beam*.10*sunny;
+  c+=warm*beam*mix(.10,.085,uDay)*sunny;
   // steam from the machine
-  c=mix(c,vec3(.62,.72,.84),plume(p,vec2(905.,612.),250.,24.,9.)*.34);
+  c=mix(c,mix(vec3(.55,.60,.86),vec3(.96,.94,.88),uDay),plume(p,vec2(884.,585.),240.,24.,9.)*.34);
   // turquoise light breathes
   float gl=.5+.5*sin(uT*1.1+O.r*23.);
-  c*=1.+O.g*(gl-.5)*.16;
+  c*=1.+O.g*(gl-.5)*mix(.16,.08,uDay);
   vec3 e=L.r*vec3(.02,.20,.18)*gl;
-  float lens=L.r*step(230.,p.x)*step(p.x,395.)*step(900.,p.y),scr=L.r*step(845.,p.x)*step(p.x,955.)*step(900.,p.y);
+  float lens=L.r*step(240.,p.x)*step(p.x,390.)*step(870.,p.y),scr=L.r*step(840.,p.x)*step(p.x,932.)*step(866.,p.y)*step(p.y,972.);
   e+=lens*vec3(.10,.42,.40)*uH.x*(.75+.25*sin(p.x*.35-uT*5.));
   float roll=smoothstep(.0,.05,fract(p.y*.009-uT*.16))*smoothstep(.16,.05,fract(p.y*.009-uT*.16));
   e+=scr*(vec3(.05,.26,.25)*roll+vec3(.08,.40,.38)*uH.y*(.8+.2*step(.35,noise(vec2(uT*13.,1.)))+.25*sin(p.y*1.4)));
-  float mach=step(690.,p.x)*step(p.x,1015.)*step(735.,p.y)*step(p.y,1080.);
+  float mach=step(684.,p.x)*step(p.x,1012.)*step(690.,p.y)*step(p.y,1045.);
   e+=mach*L.r*vec3(.04,.30,.28)*uH.y;
   float f1=.75+.25*noise(vec2(uT*5.,1.))+.12*noise(vec2(uT*13.,5.));
-  e+=vec3(1.,.55,.18)*bump(p,vec2(192.,1305.),vec2(130.,140.))*.26*f1;
+  e+=vec3(1.,.55,.18)*bump(p,vec2(199.,1258.),vec2(130.,140.))*mix(.24,.10,uDay)*f1;
   float court=D.b*(1.-step(2050.,p.x)),plan=D.b*step(2050.,p.x);
   e+=court*vec3(1.,.86,.55)*uH.z*(.75+.25*sin(uT*2.4-p.x*.012));
-  e+=vec3(1.,.72,.36)*uH.z*(bump(p,vec2(1752.,950.),vec2(260.,95.))*.20+(bump(p,vec2(1645.,845.),vec2(34.))+bump(p,vec2(1877.,928.),vec2(38.)))*.30);
+  e+=vec3(1.,.72,.36)*uH.z*(bump(p,vec2(1740.,922.),vec2(260.,90.))*.20+(bump(p,vec2(1645.,815.),vec2(34.))+bump(p,vec2(1860.,896.),vec2(38.)))*.30);
   float sweep=smoothstep(.06,.0,abs(fract((p.x-2090.)/900.*.55-uT*.10)-.5));
   e+=plan*vec3(.35,.75,.80)*(.08+.40*sweep+uH.w*(.45+.35*sin(uT*2.2+p.x*.012)));
   // attention follows the pointer
-  vec4 lit=vec4(bump(p,vec2(370.,870.),vec2(320.,260.)),bump(p,vec2(890.,880.),vec2(260.,290.)),bump(p,vec2(1750.,960.),vec2(340.,190.)),bump(p,vec2(2380.,1050.),vec2(370.,250.)));
-  c*=1.+.34*dot(lit,uH);
-  float sb=uSpot.z*bump(p,uSpot.xy,vec2(125.));c=c*(1.+1.15*sb)+vec3(1.,.66,.34)*sb*.055;
+  vec4 lit=vec4(bump(p,vec2(370.,840.),vec2(320.,260.)),bump(p,vec2(860.,860.),vec2(260.,290.)),bump(p,vec2(1740.,930.),vec2(340.,190.)),bump(p,vec2(2380.,1010.),vec2(370.,250.)));
+  c*=1.+mix(.40,.26,uDay)*dot(lit,uH);
+  float sb=uSpot.z*bump(p,uSpot.xy,vec2(125.));c=c*(1.+mix(1.35,.42,uDay)*sb)+vec3(1.,.66,.34)*sb*.055;
   // arrival: lights wake one by one, then the sunset reaches in
   float far=length((q-vec2(1290.,330.))*vec2(.8,1.))/1500.,up=smoothstep(0.,1.,(uPower-.50)*4.-far*1.2);
   float x=uPower*5.4-.35-O.r*2.1,on=step(0.,x)*mix(step(.42,hash(vec2(floor(x*19.),O.r*91.))),1.,smoothstep(.12,.42,x));
-  vec3 night=c*vec3(.07,.085,.17);
+  vec3 night=mix(c*vec3(.10,.10,.20),c*vec3(.045,.055,.13),uDay);
   night=mix(night,c*1.06,clamp(on*O.g*1.25,0.,1.));night=mix(night,c*1.1,on*max(L.r,plan*.9));
   c=mix(night,c,up)+e*mix(on,1.,up);
-  vec2 vg=v-.5;c*=1.-dot(vg,vg)*.26;
+  vec2 vg=v-.5;c*=1.-dot(vg,vg)*mix(.26,.16,uDay);
   c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.05)*1.04;
   gl_FragColor=vec4(c+(hash(q+fract(uT))-.5)/220.,1.);
 }`;
@@ -128,18 +129,26 @@ void main(){float y=fract(a.y-uT*(.0035+.006*a.z)),x=a.x+.018*sin(uT*.21*(.5+a.w
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const motes = buffer(Array.from({ length: MOTES * 4 }, rnd));
 
-  const small = matchMedia('(pointer:coarse)').matches;
-  const load = (src, unit) => new Promise((ok, no) => {
-    const i = new Image(); i.onerror = no;
-    i.onload = () => {
-      gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  const small = matchMedia('(pointer:coarse)').matches, tex = [];
+  const fetchImage = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = './assets/room/' + src; });
+  const upload = (i, unit) => {
+      if (tex[unit]) gl.deleteTexture(tex[unit]);
+      gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex[unit] = gl.createTexture());
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i);
       for (const [k, x] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, x);
-      ok();
-    };
-    i.src = './assets/room/' + src;
-  });
+  };
+  // day and dusk share one map of the room; only the paint, sky and cut-outs differ
+  const painted = m => Promise.all(['room', 'sky', 'sprites'].map(n => fetchImage(`${m}/${n}.webp`)));
+  const paint = (m, [a, b, c]) => { upload(a, 0); upload(b, 3); upload(c, 4); room.mode = m; };
+  const ghost = document.createElement('canvas'); ghost.className = 'ghost'; ghost.setAttribute('aria-hidden', 'true'); canvas.after(ghost);
+  let wanted = room.mode = document.documentElement.classList.contains('day') ? 'day' : 'dusk', swap = null;
+  room.light = async m => {
+    wanted = m; if (!room.ready) return;
+    const set = await painted(m); if (wanted !== m || !room.ready) return;
+    if (m === room.mode) return;
+    swap = () => paint(m, set); room.wake();
+  };
 
   let quality = 1, m = [0, 0], aim = [0, 0], raf = 0, last = 0, clock = 40, slow = 0, count = 0;
   const size = () => {
@@ -168,13 +177,20 @@ void main(){float y=fract(a.y-uT*(.0035+.006*a.z)),x=a.x+.018*sin(uT*.21*(.5+a.w
     const u = main.u;
     ['uRoom', 'uLight', 'uDepth', 'uSky', 'uSpr', 'uOrder'].forEach((k, i) => gl.uniform1i(u[k], i));
     gl.uniform1f(u.uT, clock); gl.uniform1f(u.uPower, power); gl.uniform2f(u.uM, m[0], m[1]);
-    gl.uniform4fv(u.uH, room.hover); gl.uniform3fv(u.uSpot, room.spot); gl.uniform3f(u.uClock, hr / 12 * tau, min / 60 * tau, s / 60 * tau);
+    gl.uniform1f(u.uDay, room.mode === 'day' ? 1 : 0); gl.uniform4fv(u.uH, room.hover); gl.uniform3fv(u.uSpot, room.spot); gl.uniform3f(u.uClock, hr / 12 * tau, min / 60 * tau, s / 60 * tau);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (room.moving) {
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(dust.p); gl.bindBuffer(gl.ARRAY_BUFFER, motes);
       gl.enableVertexAttribArray(dust.a); gl.vertexAttribPointer(dust.a, 4, gl.FLOAT, false, 0, 0);
       gl.uniform1f(dust.u.uT, clock); gl.uniform1f(dust.u.uS, canvas.width / 1440); gl.uniform1f(dust.u.uPower, power); gl.uniform2f(dust.u.uM, m[0], m[1]);
       gl.drawArrays(gl.POINTS, 0, MOTES);
+    }
+    // changing the light: keep a copy of the old room on top and let it fade away
+    if (swap) {
+      ghost.width = canvas.width; ghost.height = canvas.height; ghost.getContext('2d').drawImage(canvas, 0, 0);
+      ghost.style.transition = 'none'; ghost.style.opacity = 1; swap(); swap = null; count = 0; slow = 0;
+      requestAnimationFrame(() => requestAnimationFrame(() => { ghost.style.transition = ''; ghost.style.opacity = 0; }));
+      raf = requestAnimationFrame(draw); return;
     }
     // step the resolution down on slower machines
     if (++count > 20 && quality > .5) { slow += dt; if (count % 40 === 20) { if (slow / 40 > .026) { quality = Math.max(.5, quality * .75); size(); } slow = 0; } }
@@ -186,8 +202,9 @@ void main(){float y=fract(a.y-uT*(.0035+.006*a.z)),x=a.x+.018*sin(uT*.21*(.5+a.w
   canvas.addEventListener('webglcontextlost', () => { room.ready = false; canvas.classList.remove('on'); });
   document.addEventListener('visibilitychange', room.wake);
   new ResizeObserver(() => { size(); room.wake(); }).observe(stage);
-  Promise.all(['room.webp', 'light.webp', 'depth.webp', 'sky.webp', 'sprites.webp', 'order.webp'].map(load)).then(() => {
-    room.ready = true; size();
+  Promise.all([painted(room.mode), ...['light.webp', 'depth.webp', 'order.webp'].map(fetchImage)]).then(([set, a, b, c]) => {
+    paint(room.mode, set); upload(a, 1); upload(b, 2); upload(c, 5); room.ready = true; size();
+    if (wanted !== room.mode) room.light(wanted);
     if (room.intro) room.start = performance.now();
     canvas.classList.add('on'); room.wake();
     document.documentElement.classList.add('lit');

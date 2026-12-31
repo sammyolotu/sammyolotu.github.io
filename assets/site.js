@@ -9,17 +9,17 @@
 
   // key: [page, part of page, where the camera goes]
   const routes = {
-    'eye-gaze': ['projects/eye-gaze-feedback.html', '', [380, 880]],
-    'cbs-airstream': ['projects/cbs-airstream.html', '', [890, 880]],
-    'basketball-court': ['projects/basketball-court.html', '', [1750, 950]],
-    'networth': ['projects/networth.html', '', [2380, 1040]],
-    'note-revolut': ['notes.html', 'note-revolut', [2335, 385]], 'note-swoop': ['notes.html', 'note-swoop', [2412, 370]],
-    'note-trading212': ['notes.html', 'note-trading212', [2672, 332]], 'note-wheely': ['notes.html', 'note-wheely', [2420, 508]],
-    'archive-dsfdf': ['archive.html', 'archive-dsfdf', [1995, 830]], 'archive-hubbub': ['archive.html', 'archive-hubbub', [1115, 630]],
-    'archive-kairos': ['archive.html', 'archive-kairos', [163, 520]], 'archive-korbond': ['archive.html', 'archive-korbond', [59, 980]],
-    'archive-eleat': ['archive.html', 'archive-eleat', [2412, 760]],
-    'about': ['about.html', '', [1345, 640]], 'experience': ['experience.html', '', [1920, 1280]],
-    'contact': ['contact.html', '', [1095, 740]], 'work': ['work.html', '', null], 'notes': ['notes.html', '', [2500, 430]], 'archive': ['archive.html', '', null]
+    'eye-gaze': ['projects/eye-gaze-feedback.html', '', [380, 850]],
+    'cbs-airstream': ['projects/cbs-airstream.html', '', [850, 860]],
+    'basketball-court': ['projects/basketball-court.html', '', [1740, 930]],
+    'networth': ['projects/networth.html', '', [2380, 1000]],
+    'note-revolut': ['notes.html', 'note-revolut', [2318, 362]], 'note-swoop': ['notes.html', 'note-swoop', [2398, 352]],
+    'note-trading212': ['notes.html', 'note-trading212', [2666, 318]], 'note-wheely': ['notes.html', 'note-wheely', [2400, 483]],
+    'archive-dsfdf': ['archive.html', 'archive-dsfdf', [1980, 790]], 'archive-hubbub': ['archive.html', 'archive-hubbub', [1102, 600]],
+    'archive-kairos': ['archive.html', 'archive-kairos', [162, 497]], 'archive-korbond': ['archive.html', 'archive-korbond', [68, 940]],
+    'archive-eleat': ['archive.html', 'archive-eleat', [2395, 727]],
+    'about': ['about.html', '', [1345, 640]], 'experience': ['experience.html', '', [1900, 1240]],
+    'contact': ['contact.html', '', [1080, 705]], 'work': ['work.html', '', null], 'notes': ['notes.html', '', [2500, 430]], 'archive': ['archive.html', '', null]
   };
   const alias = { 'product-notes': 'notes' }, small = k => k === 'contact' || k.startsWith('archive-');
   const keyOf = href => {
@@ -85,6 +85,7 @@
     const node = document.importNode(doc.querySelector(part ? '#' + part : '.case'), true), next = doc.querySelector('.next a:last-child');
     if (part) node.classList.add('case');
     if (next && !part && file.startsWith('projects/')) { const p = document.createElement('p'); p.className = 'onward'; p.append(document.importNode(next, true)); node.append(p); }
+    if (root.classList.contains('day')) node.querySelectorAll('img').forEach(el => { const m = /assets\/img\/((?:scene|object)-[\w-]+|at-the-desk)\.webp$/.exec(el.getAttribute('src')); if (m) el.setAttribute('src', new URL(`assets/img/day/${m[1]}.webp`, base)); });
     for (const a of ['src', 'href', 'poster']) node.querySelectorAll(`[${a}]`).forEach(el => el.setAttribute(a, new URL(el.getAttribute(a), url).href));
     node.querySelectorAll('[id]').forEach(el => el.removeAttribute('id')); node.removeAttribute('id');
     return node;
@@ -155,6 +156,15 @@
     motion.hidden = false; label();
     motion.addEventListener('click', () => { room.moving = !room.moving; try { localStorage.motion = room.moving ? 'on' : 'off'; } catch {} label(); room.wake(); });
   }
+
+  // ---- day or dusk: follows the visitor's clock until they choose ----
+  const light = $('.light'), still2 = $('.stage > img');
+  const name = () => { light.textContent = root.classList.contains('day') ? 'Switch to dusk' : 'Switch to day'; };
+  light.hidden = false; name();
+  light.addEventListener('click', () => {
+    const m = root.classList.toggle('day') ? 'day' : 'dusk'; try { localStorage.light = m; } catch {}
+    root.classList.add('seen'); name(); still2.src = `./assets/room/${m}/room-still.webp`; room.light?.(m);
+  });
 
   // ---- entrance, once per visit ----
   let been = false; try { been = !!sessionStorage.been; sessionStorage.been = 1; } catch {}
