@@ -12,7 +12,7 @@
   const VS = `attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}`;
   const FS = `precision highp float;
 varying vec2 v;
-uniform sampler2D uRoom,uLight,uDepth,uSky,uSpr;
+uniform sampler2D uRoom,uLight,uDepth,uSky,uSpr,uOrder;
 uniform float uT,uPower;uniform vec2 uM;uniform vec4 uH;uniform vec3 uSpot,uClock;
 const vec2 R=vec2(2736.,1462.);
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -33,72 +33,80 @@ void main(){
   vec2 q=v*R,p=q;float d=0.;
   for(int i=0;i<4;i++){d=texture2D(uDepth,p/R).r;p=q-uM*(d-.28)*vec2(36.,17.);}
   // small living movements
-  p.y+=sin(uT*1.15)*1.7*bump(p,vec2(1366.,640.),vec2(95.,120.));
-  float hop=max(0.,sin(uT*.8)*sin(uT*2.9)-.55)*7.;p.y+=hop*bump(p,vec2(1182.,657.),vec2(17.,17.));
-  p=needle(p,vec2(140.,91.),25.,1.);p=needle(p,vec2(519.,236.),18.,2.);p=needle(p,vec2(2189.,231.),17.,3.);
-  p=needle(p,vec2(2264.,198.),19.,4.);p=needle(p,vec2(2321.,174.),21.,5.);p=needle(p,vec2(2433.,131.),24.,6.);p=needle(p,vec2(2552.,86.),28.,7.);
-  p=turn(p,vec2(1740.,478.),23.,uT*.10);p=turn(p,vec2(1742.,564.),20.5,-uT*.22);p=turn(p,vec2(1738.,612.),14.,uT*.30);
-  p=turn(p,vec2(2652.,712.),39.,-uT*.07);
-  vec4 L=texture2D(uLight,p/R),D=texture2D(uDepth,p/R);
-  vec3 c=texture2D(uRoom,p/R).rgb;
+  p.y+=sin(uT*1.15)*1.6*bump(p,vec2(1345.,620.),vec2(80.,105.));
+  p+=vec2(.8*sin(uT*2.3),1.3*sin(uT*1.7))*smoothstep(-.2,.6,sin(uT*.31))*bump(p,vec2(1528.,640.),vec2(44.,30.));
+  float hop=max(0.,sin(uT*.8)*sin(uT*2.9)-.55)*7.;p.y+=hop*bump(p,vec2(1131.,651.),vec2(14.,16.));
+  p=needle(p,vec2(158.,90.),25.,1.);p=needle(p,vec2(490.,206.),18.,2.);p=needle(p,vec2(668.,275.),14.,3.);
+  p=needle(p,vec2(2085.,213.),18.,4.);p=needle(p,vec2(2174.,181.),19.,5.);p=needle(p,vec2(2239.,156.),21.,6.);p=needle(p,vec2(2340.,112.),23.,7.);p=needle(p,vec2(2440.,79.),24.,8.);
+  p=turn(p,vec2(1694.,524.),16.,-uT*.22);p=turn(p,vec2(1694.,574.),14.,uT*.30);
+  vec4 L=texture2D(uLight,p/R),D=texture2D(uDepth,p/R),O=texture2D(uOrder,p/R);
+  float water=L.b*step(480.,p.y),sky=L.b*(1.-step(480.,p.y));
+  vec2 w=vec2(2.6*sin(p.y*.42+uT*1.5)+1.6*sin(p.y*.23-uT*.9),1.2*sin(p.x*.05+uT*1.1))*water;
+  vec3 c=texture2D(uRoom,(p+w)/R).rgb;
   float sunny=.62+.55*noise(vec2(uT*.055,3.));
-  // sky, airship
-  if(L.b>.004){
-    float a=fract(uT/44.),b=fract(a+.5);vec2 dr=vec2(62.,-5.),o=vec2(1060.,30.),z=vec2(600.,470.);
+  // sky, airship, river
+  if(sky>.004){
+    float a=fract(uT/44.),b=fract(a+.5);vec2 dr=vec2(52.,-5.),o=vec2(1050.,40.),z=vec2(480.,420.);
     vec3 s=mix(texture2D(uSky,(p-dr*(a-.5)-o)/z).rgb,texture2D(uSky,(p-dr*(b-.5)-o)/z).rgb,abs(1.-2.*a));
-    vec2 sp=p-vec2(mix(1010.,1690.,fract(uT/150.+.30)),158.+3.*sin(uT*.35));
-    vec4 k=sprite(sp,vec2(210.,0.),vec2(104.,66.));s=mix(s,k.rgb*1.02,k.a);
-    c=mix(c,s,L.b);
+    vec2 sp=p-vec2(mix(925.,1540.,fract(uT/150.+.12)),150.+3.*sin(uT*.35));
+    vec4 k=sprite(sp,vec2(130.,0.),vec2(130.,98.));s=mix(s,k.rgb*1.02,k.a);
+    c=mix(c,s,sky);
   }
-  // skylights: clouds passing overhead
+  c+=water*vec3(1.,.72,.36)*smoothstep(.62,.9,noise(vec2(p.x*.07-uT*.25,p.y*.42+uT*.55)))*.34*sunny;
+  // skylights and mirror: clouds passing overhead
   c*=1.+D.g*(fbm(p*vec2(.0042,.006)+vec2(uT*.045,0.))-.46)*.75;
   // things that hang and turn
-  vec2 op=vec2(954.,154.)+rot(p-vec2(954.,154.),.011*sin(uT*.85)+.004*sin(uT*1.9));
-  vec4 k=sprite(op-vec2(868.,152.),vec2(0.,100.),vec2(166.,410.));c=mix(c,k.rgb,k.a);
-  vec2 g=p-vec2(2647.,94.);if(dot(g,g)<3100.){k=sprite(rot(g,-uT*.11)+55.,vec2(0.),vec2(110.));float sh=1.+.10*dot(normalize(g+.01),vec2(-.5,-.8));c=mix(c,k.rgb*sh,k.a);}
-  g=p-vec2(2552.,249.);if(dot(g,g)<1400.){k=sprite(rot(g,uT*.17)+38.,vec2(120.,0.),vec2(76.));c=mix(c,k.rgb,k.a);}
+  vec2 op=vec2(892.,112.)+rot(p-vec2(892.,112.),.011*sin(uT*.85)+.004*sin(uT*1.9));
+  vec4 k=sprite(op-vec2(824.,108.),vec2(300.,100.),vec2(136.,412.));c=mix(c,k.rgb,k.a);
+  vec2 g=p-vec2(2531.,86.);
+  if(dot(g,g)<4200.){vec2 e=rot(vec2(g.x*1.115,g.y),-uT*.11);k=sprite(vec2(e.x/1.115,e.y)+vec2(55.,62.),vec2(0.),vec2(110.,124.));c=mix(c,k.rgb*(1.+.10*dot(normalize(g+.01),vec2(-.5,-.8))),k.a);}
   // the clock keeps the visitor's time
-  g=p-vec2(1740.,478.);if(dot(g,g)<3000.){float m=max(hand(g,uClock.x,27.,2.3),hand(g,uClock.y,40.,1.6));c=mix(c,vec3(.10,.075,.05),m*.92);
-    c=mix(c,vec3(.62,.25,.12),hand(g,uClock.z,41.,.55)*.8);}
-  // sunlight across the floor
+  g=p-vec2(1694.,440.);
+  if(dot(g,g)<1900.){g.x*=1.06;float h=hand(g,uClock.x,21.,3.4),m=hand(g,uClock.y,32.,2.7);c=mix(c,vec3(.05,.04,.06),max(h,m)*.9);
+    c=mix(c,vec3(.95,.74,.38),max(hand(g,uClock.x,20.,1.6),hand(g,uClock.y,31.,1.)));c=mix(c,vec3(.35,.95,.88),hand(g,uClock.z,33.,.5)*.8);}
+  // sunlight across the floor and desk
   c*=1.+L.g*(sunny-.86)*.95;
-  float ang=(p.x-1366.)/(p.y+330.);
-  float beam=smoothstep(.42,.12,abs(ang))*smoothstep(180.,620.,p.y)*(1.-smoothstep(1050.,1440.,p.y));
-  beam*=(.45+.75*noise(vec2(ang*15.+uT*.02,uT*.05)))*(1.-smoothstep(.30,.52,D.r));
-  c+=vec3(1.,.74,.40)*beam*.085*sunny;
-  // steam
-  float st=plume(p,vec2(1592.,696.),190.,17.,1.)*.42+plume(p,vec2(948.,652.),230.,26.,9.)*.30;c=mix(c,vec3(.95,.90,.82),st);
-  vec3 day=c;
-  // lamps, vials, screens
-  vec3 e=vec3(0.);
-  float gl=.5+.5*sin(uT*1.1+p.x*.021);
-  float lens=L.r*(1.-step(400.,p.x))*step(900.,p.y),scr=L.r*step(880.,p.x)*step(p.x,1060.)*step(940.,p.y);
-  e+=L.r*vec3(.04,.36,.38)*(.25+.55*gl);
-  e+=lens*vec3(.10,.75,.80)*uH.x*(.75+.25*sin(p.x*.35-uT*5.));
-  float roll=smoothstep(.0,.05,fract(p.y*.007-uT*.16))*smoothstep(.16,.05,fract(p.y*.007-uT*.16));
-  e+=scr*(vec3(.05,.30,.32)*roll+vec3(.08,.55,.60)*uH.y*(.8+.2*step(.35,noise(vec2(uT*13.,1.)))+.25*sin(p.y*1.4)));
-  float f1=.75+.25*noise(vec2(uT*5.,1.))+.12*noise(vec2(uT*13.,5.)),f2=.86+.18*noise(vec2(uT*2.3,8.));
-  e+=vec3(1.,.62,.22)*(bump(p,vec2(125.,1366.),vec2(120.,130.))*.34*f1+bump(p,vec2(537.,374.),vec2(105.,105.))*.30*f2);
-  float lamps=bump(p,vec2(1715.,962.),vec2(30.))+bump(p,vec2(1828.,885.),vec2(30.))+bump(p,vec2(1980.,908.),vec2(30.));
-  float wide=bump(p,vec2(1715.,1000.),vec2(150.,95.))+bump(p,vec2(1828.,960.),vec2(170.,95.))+bump(p,vec2(1980.,985.),vec2(150.,95.));
-  e+=vec3(1.,.82,.42)*(lamps*(.16*f2+.75*uH.z)+wide*uH.z*.20);
-  float sweep=smoothstep(.06,.0,abs(fract((p.x-2150.)/900.*.55-uT*.10)-.5));
-  e+=D.b*vec3(.45,.80,1.)*(.12+.45*sweep+uH.w*(.55+.45*sin(uT*2.2+p.x*.012)));
+  float ang=(p.x-1295.)/(p.y+330.);
+  float beam=smoothstep(.40,.10,abs(ang))*smoothstep(200.,620.,p.y)*(1.-smoothstep(1050.,1440.,p.y));
+  beam*=(.40+.80*noise(vec2(ang*15.+uT*.02,uT*.05)))*(1.-smoothstep(.34,.56,D.r));
+  c+=vec3(1.,.66,.30)*beam*.10*sunny;
+  // steam from the machine
+  c=mix(c,vec3(.62,.72,.84),plume(p,vec2(905.,612.),250.,24.,9.)*.34);
+  // turquoise light breathes
+  float gl=.5+.5*sin(uT*1.1+O.r*23.);
+  c*=1.+O.g*(gl-.5)*.16;
+  vec3 e=L.r*vec3(.02,.20,.18)*gl;
+  float lens=L.r*step(230.,p.x)*step(p.x,395.)*step(900.,p.y),scr=L.r*step(845.,p.x)*step(p.x,955.)*step(900.,p.y);
+  e+=lens*vec3(.10,.42,.40)*uH.x*(.75+.25*sin(p.x*.35-uT*5.));
+  float roll=smoothstep(.0,.05,fract(p.y*.009-uT*.16))*smoothstep(.16,.05,fract(p.y*.009-uT*.16));
+  e+=scr*(vec3(.05,.26,.25)*roll+vec3(.08,.40,.38)*uH.y*(.8+.2*step(.35,noise(vec2(uT*13.,1.)))+.25*sin(p.y*1.4)));
+  float mach=step(690.,p.x)*step(p.x,1015.)*step(735.,p.y)*step(p.y,1080.);
+  e+=mach*L.r*vec3(.04,.30,.28)*uH.y;
+  float f1=.75+.25*noise(vec2(uT*5.,1.))+.12*noise(vec2(uT*13.,5.));
+  e+=vec3(1.,.55,.18)*bump(p,vec2(192.,1305.),vec2(130.,140.))*.26*f1;
+  float court=D.b*(1.-step(2050.,p.x)),plan=D.b*step(2050.,p.x);
+  e+=court*vec3(1.,.86,.55)*uH.z*(.75+.25*sin(uT*2.4-p.x*.012));
+  e+=vec3(1.,.72,.36)*uH.z*(bump(p,vec2(1752.,950.),vec2(260.,95.))*.20+(bump(p,vec2(1645.,845.),vec2(34.))+bump(p,vec2(1877.,928.),vec2(38.)))*.30);
+  float sweep=smoothstep(.06,.0,abs(fract((p.x-2090.)/900.*.55-uT*.10)-.5));
+  e+=plan*vec3(.35,.75,.80)*(.08+.40*sweep+uH.w*(.45+.35*sin(uT*2.2+p.x*.012)));
   // attention follows the pointer
-  vec4 lit=vec4(bump(p,vec2(330.,890.),vec2(330.,260.)),bump(p,vec2(925.,900.),vec2(270.,300.)),bump(p,vec2(1830.,1000.),vec2(360.,210.)),bump(p,vec2(2450.,1100.),vec2(370.,250.)));
-  c*=1.+.26*dot(lit,uH)+uSpot.z*.62*bump(p,uSpot.xy,vec2(105.));
-  // morning: light spreads from the window into the room
-  float far=length((q-vec2(1366.,330.))*vec2(.8,1.))/1500.,up=smoothstep(0.,1.,uPower*2.1-far*1.1);
-  float on=smoothstep(.0,.22,uPower);
-  c=mix(c*vec3(.10,.13,.20),c,up)+e*mix(1.25*on,1.,up)*mix(.9,1.,up);
-  vec2 vg=v-.5;c*=1.-dot(vg,vg)*.34;
-  c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.07);
+  vec4 lit=vec4(bump(p,vec2(370.,870.),vec2(320.,260.)),bump(p,vec2(890.,880.),vec2(260.,290.)),bump(p,vec2(1750.,960.),vec2(340.,190.)),bump(p,vec2(2380.,1050.),vec2(370.,250.)));
+  c*=1.+.34*dot(lit,uH);
+  float sb=uSpot.z*bump(p,uSpot.xy,vec2(125.));c=c*(1.+1.15*sb)+vec3(1.,.66,.34)*sb*.055;
+  // arrival: lights wake one by one, then the sunset reaches in
+  float far=length((q-vec2(1290.,330.))*vec2(.8,1.))/1500.,up=smoothstep(0.,1.,(uPower-.50)*4.-far*1.2);
+  float x=uPower*5.4-.35-O.r*2.1,on=step(0.,x)*mix(step(.42,hash(vec2(floor(x*19.),O.r*91.))),1.,smoothstep(.12,.42,x));
+  vec3 night=c*vec3(.07,.085,.17);
+  night=mix(night,c*1.06,clamp(on*O.g*1.25,0.,1.));night=mix(night,c*1.1,on*max(L.r,plan*.9));
+  c=mix(night,c,up)+e*mix(on,1.,up);
+  vec2 vg=v-.5;c*=1.-dot(vg,vg)*.26;
+  c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.05)*1.04;
   gl_FragColor=vec4(c+(hash(q+fract(uT))-.5)/220.,1.);
 }`;
   const PV = `attribute vec4 a;uniform float uT,uS,uPower;uniform vec2 uM;varying float o;
 void main(){float y=fract(a.y-uT*(.0035+.006*a.z)),x=a.x+.018*sin(uT*.21*(.5+a.w)+a.z*40.)+.010*sin(uT*.5+a.w*30.);
-  vec2 p=vec2(mix(.36,.66,x)+(y-.4)*(x-.5)*.35,mix(.16,.97,y))+uM*vec2(.013,.011)*(.2+a.z);
-  float t=.5+.5*sin(uT*(.5+a.w)+a.z*60.);o=(.10+.55*t*t)*smoothstep(0.,.14,y)*smoothstep(1.,.8,y)*smoothstep(.35,.9,uPower);
+  vec2 p=vec2(mix(.33,.63,x)+(y-.4)*(x-.5)*.35,mix(.16,.97,y))+uM*vec2(.013,.011)*(.2+a.z);
+  float t=.5+.5*sin(uT*(.5+a.w)+a.z*60.);o=(.10+.55*t*t)*smoothstep(0.,.14,y)*smoothstep(1.,.8,y)*smoothstep(.6,1.,uPower);
   gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);gl_PointSize=(1.3+a.z*a.z*4.2)*uS;}`;
   const PF = `precision mediump float;varying float o;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.,.86,.58)*o*smoothstep(1.,.0,d),1.);}`;
 
@@ -153,12 +161,12 @@ void main(){float y=fract(a.y-uT*(.0035+.006*a.z)),x=a.x+.018*sin(uT*.21*(.5+a.w
     const e2 = 1 - Math.pow(.06, dt);
     for (const i of [0, 1]) m[i] += ((room.moving ? aim[i] : 0) + (room.moving ? .10 * Math.sin(clock * (.23 + i * .08)) : 0) - m[i]) * e2;
     stage.style.setProperty('--mx', m[0].toFixed(4)); stage.style.setProperty('--my', m[1].toFixed(4));
-    const power = room.start && room.moving ? Math.min(1, (now - room.start) / 3400) : 1;
+    const power = room.start && room.moving ? Math.min(1, (now - room.start) / 5400) : 1;
     const n = new Date(), s = n.getSeconds(), min = n.getMinutes() + s / 60, hr = n.getHours() % 12 + min / 60, tau = Math.PI * 2;
     gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND);
     gl.useProgram(main.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(main.a); gl.vertexAttribPointer(main.a, 2, gl.FLOAT, false, 0, 0);
     const u = main.u;
-    ['uRoom', 'uLight', 'uDepth', 'uSky', 'uSpr'].forEach((k, i) => gl.uniform1i(u[k], i));
+    ['uRoom', 'uLight', 'uDepth', 'uSky', 'uSpr', 'uOrder'].forEach((k, i) => gl.uniform1i(u[k], i));
     gl.uniform1f(u.uT, clock); gl.uniform1f(u.uPower, power); gl.uniform2f(u.uM, m[0], m[1]);
     gl.uniform4fv(u.uH, room.hover); gl.uniform3fv(u.uSpot, room.spot); gl.uniform3f(u.uClock, hr / 12 * tau, min / 60 * tau, s / 60 * tau);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -178,7 +186,7 @@ void main(){float y=fract(a.y-uT*(.0035+.006*a.z)),x=a.x+.018*sin(uT*.21*(.5+a.w
   canvas.addEventListener('webglcontextlost', () => { room.ready = false; canvas.classList.remove('on'); });
   document.addEventListener('visibilitychange', room.wake);
   new ResizeObserver(() => { size(); room.wake(); }).observe(stage);
-  Promise.all(['room.webp', 'light.webp', 'depth.webp', 'sky.webp', 'sprites.webp'].map(load)).then(() => {
+  Promise.all(['room.webp', 'light.webp', 'depth.webp', 'sky.webp', 'sprites.webp', 'order.webp'].map(load)).then(() => {
     room.ready = true; size();
     if (room.intro) room.start = performance.now();
     canvas.classList.add('on'); room.wake();

@@ -9,17 +9,17 @@
 
   // key: [page, part of page, where the camera goes]
   const routes = {
-    'eye-gaze': ['projects/eye-gaze-feedback.html', '', [330, 900]],
-    'cbs-airstream': ['projects/cbs-airstream.html', '', [925, 900]],
-    'basketball-court': ['projects/basketball-court.html', '', [1830, 990]],
-    'networth': ['projects/networth.html', '', [2430, 1080]],
-    'note-revolut': ['notes.html', 'note-revolut', [2417, 414]], 'note-swoop': ['notes.html', 'note-swoop', [2520, 406]],
-    'note-trading212': ['notes.html', 'note-trading212', [2660, 382]], 'note-wheely': ['notes.html', 'note-wheely', [2520, 546]],
-    'archive-dsfdf': ['archive.html', 'archive-dsfdf', [2050, 830]], 'archive-hubbub': ['archive.html', 'archive-hubbub', [1180, 640]],
-    'archive-kairos': ['archive.html', 'archive-kairos', [126, 566]], 'archive-korbond': ['archive.html', 'archive-korbond', [107, 780]],
-    'archive-eleat': ['archive.html', 'archive-eleat', [2520, 817]],
-    'about': ['about.html', '', [1368, 620]], 'experience': ['experience.html', '', [1575, 940]],
-    'contact': ['contact.html', '', [1215, 790]], 'work': ['work.html', '', null], 'notes': ['notes.html', '', [2540, 470]], 'archive': ['archive.html', '', null]
+    'eye-gaze': ['projects/eye-gaze-feedback.html', '', [380, 880]],
+    'cbs-airstream': ['projects/cbs-airstream.html', '', [890, 880]],
+    'basketball-court': ['projects/basketball-court.html', '', [1750, 950]],
+    'networth': ['projects/networth.html', '', [2380, 1040]],
+    'note-revolut': ['notes.html', 'note-revolut', [2335, 385]], 'note-swoop': ['notes.html', 'note-swoop', [2412, 370]],
+    'note-trading212': ['notes.html', 'note-trading212', [2672, 332]], 'note-wheely': ['notes.html', 'note-wheely', [2420, 508]],
+    'archive-dsfdf': ['archive.html', 'archive-dsfdf', [1995, 830]], 'archive-hubbub': ['archive.html', 'archive-hubbub', [1115, 630]],
+    'archive-kairos': ['archive.html', 'archive-kairos', [163, 520]], 'archive-korbond': ['archive.html', 'archive-korbond', [59, 980]],
+    'archive-eleat': ['archive.html', 'archive-eleat', [2412, 760]],
+    'about': ['about.html', '', [1345, 640]], 'experience': ['experience.html', '', [1920, 1280]],
+    'contact': ['contact.html', '', [1095, 740]], 'work': ['work.html', '', null], 'notes': ['notes.html', '', [2500, 430]], 'archive': ['archive.html', '', null]
   };
   const alias = { 'product-notes': 'notes' }, small = k => k === 'contact' || k.startsWith('archive-');
   const keyOf = href => {
@@ -159,7 +159,7 @@
   // ---- entrance, once per visit ----
   let been = false; try { been = !!sessionStorage.been; sessionStorage.been = 1; } catch {}
   room.intro = !been && !location.hash && !still();
-  if (room.intro) { root.classList.add('arriving'); setTimeout(() => root.classList.add('seen'), 5600); addEventListener('pointerdown', () => root.classList.add('seen'), { once: true }); addEventListener('keydown', () => root.classList.add('seen'), { once: true }); }
+  if (room.intro) { root.classList.add('arriving'); setTimeout(() => root.classList.add('seen'), 6600); addEventListener('pointerdown', () => root.classList.add('seen'), { once: true }); addEventListener('keydown', () => root.classList.add('seen'), { once: true }); }
   else root.classList.add('seen');
   sync();
 })();
